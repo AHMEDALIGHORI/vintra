@@ -64,7 +64,12 @@ Every map marker, search result, right-rail inspector view, varietal spotlight, 
   - `1250 ms`: **Pickers out** flips vertically `14 → 15`
   - `1700 ms`: **WO-0837** segments 2 & 3 fill sequentially (`Progress 25% → 75%`, `3 of 4`)
   - `2300 ms`: **Recent Messages** prepends `C3 · Crew 3 · Picking started on Block 07. · now`
-- **Expanding Glass Rail & Synchronized Inspector (`#rail`, `#inspector`):** Smooth `63u → 196u` hover expansion, sliding amber active/hover pills, live **Brix** / **Canopy** / **Harvest** layers, live search command palette, and radio message composer.
+- **Expanding Glass Rail & Synchronized Inspector (`#rail`, `#inspector`):** Smooth `63u → 196u` hover expansion, sliding amber active/hover pills, live **Brix** / **Canopy** / **Harvest** layers, keyboard-navigable search palette, and live crew radio dispatch with quick-reply chips & crew **Radio ping** triggers.
+- **Every Card Interactive:**
+  - **Harvest Overview (`#ov`):** Clickable metric info buttons & expand briefing featuring **+ Log 250 kg Bin**, live **− / + Pickers (`1–20`)**, and **Grade A** audit sweep.
+  - **Work Order (`#wo`):** Clickable 4-stage segments (`25% / 50% / 75% / 100%`), clickable Field Lead card, and auto-logged completion message at `4 of 4`.
+  - **Barrel Orders (`#bo`):** Working **`Next 12 mo ⌄`** dataset switcher (`Next 12 mo`, `Last 12 mo`, `Pinot Reserve`), click-to-pin monthly bars, and live **`+ Reserve 0.2k Cases`** allocation.
+  - **Map Blocks & Manager Controls (`#b03`, `#b05`, `#userPill`, `#bellBtn`):** Scout dispatch on Blocks 03 & 05, clickable alerts with **Mark all read**, and a Manager Control Popover to **Pause/Resume Mist Loop**, **Export Shift Report (.json)**, or **Reset Harvest Simulation**.
 - **Responsive Zero-Scroll Desktop & Stacked Mobile (`<= 820px`):** Fixed `1440×900` proportional `--u` canvas on desktop; cleanly stacked cards, horizontal bottom dock, and re-parented detail card on tablet (`768×1024`) and phone (`390×844`).
 
 ---

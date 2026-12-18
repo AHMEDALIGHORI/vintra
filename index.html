@@ -313,7 +313,9 @@
       justify-content: center;
       color: var(--text);
       flex-shrink: 0;
+      transition: background-color .18s var(--ease), color .18s var(--ease);
     }
+    .info:hover { background: rgba(242, 178, 92, .32); color: #fff; }
 
     /* ==================== TOP BAR (§5) ==================== */
     .brand-grp {
@@ -405,7 +407,7 @@
       text-align: left;
       transition: background-color .16s var(--ease);
     }
-    .sres:hover { background: rgba(255, 232, 200, .10); }
+    .sres:hover, .sres.active { background: rgba(255, 232, 200, .12); }
     .sres img {
       width: calc(var(--u) * 34);
       height: calc(var(--u) * 34);
@@ -765,6 +767,16 @@
       justify-content: center;
     }
     .wo-info-btn:hover { background: rgba(255, 232, 200, .14); }
+    .wo-lead-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 9);
+      text-align: left;
+      padding: calc(var(--u) * 2) calc(var(--u) * 6);
+      border-radius: calc(var(--u) * 10);
+      transition: background-color .18s var(--ease);
+    }
+    .wo-lead-btn:hover { background: rgba(255, 232, 200, .08); }
     .ava34 {
       width: calc(var(--u) * 34);
       height: calc(var(--u) * 34);
@@ -801,12 +813,16 @@
       border-radius: calc(var(--u) * 6);
       background: rgba(255, 232, 200, .10);
       overflow: hidden;
+      cursor: pointer;
+      transition: background-color .18s var(--ease), transform .16s var(--ease);
     }
+    .seg:hover { background: rgba(255, 232, 200, .17); transform: translateY(-1px); }
     .seg-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(180deg, #f7c06d, #eba24a);
       border-radius: inherit;
+      transition: width .28s var(--ease);
     }
     .seg.on .seg-fill { width: 100%; }
 
@@ -841,7 +857,14 @@
       align-items: center;
       gap: calc(var(--u) * 12);
       border-bottom: 1px solid rgba(255, 226, 190, .08);
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      border-radius: calc(var(--u) * 10);
+      padding: 0 calc(var(--u) * 4);
+      transition: background-color .16s var(--ease);
     }
+    .mrow:hover { background: rgba(255, 232, 200, .055); }
     .mrow:last-child { border-bottom: 0; }
     .ava42 {
       width: calc(var(--u) * 42);
@@ -961,6 +984,7 @@
       align-items: center;
       gap: calc(var(--u) * 8);
     }
+    .bo-dd-wrap { position: relative; }
     .bo-dd {
       height: calc(var(--u) * 38);
       min-height: 28px;
@@ -975,6 +999,33 @@
       white-space: nowrap;
     }
     .bo-dd:hover { background: rgba(255, 232, 200, .12); }
+    .bo-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 148px;
+      background: rgba(31, 20, 10, .96);
+      border: 1px solid var(--line2);
+      border-radius: 12px;
+      padding: 5px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 14px 32px rgba(8, 4, 0, .55);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 18;
+    }
+    .bo-menu.open { display: flex; }
+    .bo-opt {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--text);
+      transition: background-color .15s ease;
+    }
+    .bo-opt:hover { background: rgba(255, 232, 200, .10); }
+    .bo-opt.on { background: var(--accent); color: var(--ink); font-weight: 600; }
 
     .bo-chart {
       position: absolute;
@@ -1018,7 +1069,7 @@
       border-radius: calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 2);
       background: linear-gradient(180deg, rgba(214, 160, 92, .95), rgba(150, 100, 48, .75));
       transform-origin: 50% 100%;
-      transition: filter .2s var(--ease);
+      transition: filter .2s var(--ease), height .35s var(--ease);
     }
     .bcol.on .bar {
       background: linear-gradient(180deg, #ffd089, #f0a545);
@@ -1132,6 +1183,23 @@
       align-items: center;
       gap: calc(var(--u) * 6);
     }
+    .det-close {
+      position: absolute;
+      right: calc(var(--u) * 8);
+      top: calc(var(--u) * 8);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(24, 15, 7, .78);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      border: 1px solid rgba(255, 226, 190, .18);
+    }
+    .det-close:hover { background: rgba(45, 29, 14, .95); }
     .det-cdot {
       width: calc(var(--u) * 6);
       height: calc(var(--u) * 6);
@@ -1306,12 +1374,12 @@
       font-weight: 600;
     }
 
-    .alerts-pop {
+    .alerts-pop, .user-pop {
       position: fixed;
       top: calc(var(--u) * 76);
       right: calc(var(--u) * 23);
       width: min(calc(var(--u) * 310), calc(100vw - 24px));
-      background: rgba(31, 20, 10, .94);
+      background: rgba(31, 20, 10, .95);
       border: 1px solid var(--line2);
       border-radius: calc(var(--u) * 16);
       backdrop-filter: blur(18px);
@@ -1323,7 +1391,21 @@
       flex-direction: column;
       gap: calc(var(--u) * 8);
     }
-    .alerts-pop.open { display: flex; }
+    .alerts-pop.open, .user-pop.open { display: flex; }
+    .pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 2px 4px;
+    }
+    .pop-link {
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .pop-link:hover { text-decoration: underline; }
     .al-item {
       display: flex;
       align-items: center;
@@ -1332,7 +1414,11 @@
       border-radius: calc(var(--u) * 11);
       background: rgba(255, 232, 200, .05);
       font-size: max(11.5px, calc(var(--u) * 12.5));
+      text-align: left;
+      width: 100%;
+      transition: background-color .16s ease;
     }
+    .al-item:hover { background: rgba(255, 232, 200, .11); }
     .al-item img {
       width: 36px;
       height: 36px;
@@ -1340,6 +1426,61 @@
       object-fit: cover;
       flex-shrink: 0;
     }
+
+    .insp-ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .insp-pill-btn {
+      min-height: 32px;
+      padding: 6px 13px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .insp-pill-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .insp-pill-btn.ghost {
+      background: rgba(255, 232, 200, .09);
+      color: var(--text);
+      border: 1px solid var(--line2);
+    }
+    .qchips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .qchip {
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: rgba(255, 232, 200, .08);
+      border: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--text);
+    }
+    .qchip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 16px);
+      background: rgba(31, 20, 10, .94);
+      border: 1px solid rgba(242, 178, 92, .45);
+      color: var(--text);
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 500;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 28px rgba(8, 4, 0, .48);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity .22s ease, transform .22s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
     /* ==================== TABLET & MOBILE (§8) ==================== */
     @media (max-width: 820px), (max-aspect-ratio: 4/5) {
@@ -1597,6 +1738,7 @@
           <div class="det" id="det" role="dialog" aria-label="Block details">
             <div class="det-photo" id="detPhoto">
               <span class="det-chip"><span class="det-cdot"></span><span id="detBadge">Ready to pick</span></span>
+              <button class="det-close" id="detClose" type="button" aria-label="Close block details">✕</button>
             </div>
             <div class="det-body">
               <div class="det-ttl" id="detTitle">Block 07 · Pinot noir</div>
@@ -1770,7 +1912,7 @@
       <div class="ov-grid">
         <!-- Tile 1: Tonnes picked -->
         <div class="tile">
-          <div class="t-lbl-row"><span>Tonnes picked</span><span class="info" title="Total seasonal intake">i</span></div>
+          <div class="t-lbl-row"><span>Tonnes picked</span><button class="info" type="button" data-metric="tonnes" title="Seasonal intake & log bin" aria-label="Tonnes picked details">i</button></div>
           <div class="t-val-row">
             <div class="t-val"><span id="tonnesVal">48.6</span><small>t</small></div>
             <span class="chip" id="tonnesChip">On track</span>
@@ -1794,7 +1936,7 @@
 
         <!-- Tile 2: Pickers out -->
         <div class="tile">
-          <div class="t-lbl-row"><span>Pickers out</span><span class="info" title="Active field crew members">i</span></div>
+          <div class="t-lbl-row"><span>Pickers out</span><button class="info" type="button" data-metric="pickers" title="Adjust active field pickers" aria-label="Pickers out details">i</button></div>
           <div class="t-val-row">
             <div class="t-val"><span class="pk-flip" id="pickersFlip"><span id="pickersVal">14</span></span></div>
             <span class="chip" id="pickersChip">Active</span>
@@ -1807,7 +1949,7 @@
 
         <!-- Tile 3: Picked today -->
         <div class="tile">
-          <div class="t-lbl-row"><span>Picked today</span><span class="info" title="Current shift intake">i</span></div>
+          <div class="t-lbl-row"><span>Picked today</span><button class="info" type="button" data-metric="today" title="Current shift intake & log bin" aria-label="Picked today details">i</button></div>
           <div class="t-val-row">
             <div class="t-val"><span id="todayVal">3,920</span><small>kg</small></div>
             <span class="chip" id="todayChip">Rising</span>
@@ -1837,7 +1979,7 @@
 
         <!-- Tile 4: Grade A fruit -->
         <div class="tile">
-          <div class="t-lbl-row"><span>Grade A fruit</span><span class="info" title="Sorted clean cluster yield">i</span></div>
+          <div class="t-lbl-row"><span>Grade A fruit</span><button class="info" type="button" data-metric="grade" title="Adjust sorted Grade A yield" aria-label="Grade A fruit details">i</button></div>
           <div class="gauge">
             <svg id="gaugeSvg" viewBox="0 0 182 86" aria-hidden="true"></svg>
             <div class="gauge-val" id="gradeVal">88%</div>
@@ -1855,11 +1997,13 @@
         </div>
         <div class="wo-right">
           <button class="wo-info-btn" id="woInfoBtn" type="button" aria-label="Work order crew details">i</button>
-          <span class="ava34"><img src="images/crew-01-theo.webp" alt="Theo B."></span>
-          <div>
-            <div class="wo-lead-lbl">Field lead</div>
-            <div class="wo-lead-name">Theo B.</div>
-          </div>
+          <button class="wo-lead-btn" id="woLeadBtn" type="button" aria-label="Open Theo B. crew card">
+            <span class="ava34"><img src="images/crew-01-theo.webp" alt="Theo B."></span>
+            <span>
+              <span class="wo-lead-lbl" style="display:block">Field lead</span>
+              <span class="wo-lead-name" style="display:block">Theo B.</span>
+            </span>
+          </button>
         </div>
       </div>
 
@@ -1868,10 +2012,10 @@
         <span id="woStepTxt">1 of 4</span>
       </div>
       <div class="segs" id="woSegs">
-        <div class="seg on"><div class="seg-fill" style="width:100%"></div></div>
-        <div class="seg"><div class="seg-fill"></div></div>
-        <div class="seg"><div class="seg-fill"></div></div>
-        <div class="seg"><div class="seg-fill"></div></div>
+        <div class="seg on" data-step="1" role="button" tabindex="0" aria-label="Stage 1: Brix verified 25%"><div class="seg-fill" style="width:100%"></div></div>
+        <div class="seg" data-step="2" role="button" tabindex="0" aria-label="Stage 2: Crew staged 50%"><div class="seg-fill"></div></div>
+        <div class="seg" data-step="3" role="button" tabindex="0" aria-label="Stage 3: Active picking 75%"><div class="seg-fill"></div></div>
+        <div class="seg" data-step="4" role="button" tabindex="0" aria-label="Stage 4: Cellar intake 100%"><div class="seg-fill"></div></div>
       </div>
     </section>
 
@@ -1943,15 +2087,22 @@
       <div class="bo-head">
         <div>
           <h2 class="ttl">Barrel Orders</h2>
-          <div class="sub">Cases ordered per month, next 12</div>
+          <div class="sub" id="boSub">Cases ordered per month, next 12</div>
         </div>
         <div class="bo-actions">
-          <button class="bo-dd" id="boRangeBtn" type="button">
-            <span>Next 12 mo</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 9l6 6 6-6"/>
-            </svg>
-          </button>
+          <div class="bo-dd-wrap">
+            <button class="bo-dd" id="boRangeBtn" type="button" aria-expanded="false" aria-controls="boMenu">
+              <span id="boRangeLabel">Next 12 mo</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="bo-menu" id="boMenu" role="menu" aria-label="Select barrel order range">
+              <button class="bo-opt on" type="button" data-range="next12">Next 12 mo</button>
+              <button class="bo-opt" type="button" data-range="last12">Last 12 mo</button>
+              <button class="bo-opt" type="button" data-range="pinot">Pinot Reserve</button>
+            </div>
+          </div>
           <button class="ibtn" id="boFilterBtn" type="button" aria-label="Filter barrel orders">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/>
@@ -1988,8 +2139,10 @@
       <div class="insp-body" id="inspBody"></div>
     </aside>
 
-    <!-- Bell Alerts Popover -->
+    <!-- Bell Alerts & Manager Popovers + Toast -->
     <div class="alerts-pop" id="alertsPop" role="region" aria-label="Live vineyard alerts"></div>
+    <div class="user-pop" id="userPop" role="dialog" aria-label="Manager controls"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   </div>
 
@@ -2120,15 +2273,26 @@
         donutPaths.push({ fg, target: ring.val });
       });
 
-      // ---------- Barrel Orders Bars (§5 & §6.6) ----------
+      // ---------- Barrel Orders Bars (§5 & §6.6 + Interactive Range & Pinning) ----------
       const MONTHS = ["Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug"];
-      const BAR_VALS = [1.9, 3.1, 2.7, 2.4, 2.1, 2.3, 2.6, 2.9, 3.0, 2.9, 2.6, 2.3];
+      const BO_DATASETS = {
+        next12: { label: "Next 12 mo",    sub: "Cases ordered per month, next 12",      peak: 1, vals: [1.9, 3.1, 2.7, 2.4, 2.1, 2.3, 2.6, 2.9, 3.0, 2.9, 2.6, 2.3] },
+        last12: { label: "Last 12 mo",    sub: "Cases shipped per month, prior 12",     peak: 8, vals: [1.6, 2.6, 2.3, 2.0, 1.8, 1.9, 2.2, 2.5, 2.7, 2.4, 2.1, 1.9] },
+        pinot:  { label: "Pinot Reserve", sub: "French oak Pinot cases per month",      peak: 1, vals: [0.9, 1.8, 1.5, 1.2, 1.0, 1.1, 1.4, 1.6, 1.7, 1.5, 1.3, 1.1] }
+      };
+      let boRangeKey = "next12";
+      let BAR_VALS = [...BO_DATASETS.next12.vals];
       const boPlot = document.getElementById("boPlot");
       const boX = document.getElementById("boX");
       const boTip = document.getElementById("boTip");
+      const boRangeBtn = document.getElementById("boRangeBtn");
+      const boRangeLabel = document.getElementById("boRangeLabel");
+      const boMenu = document.getElementById("boMenu");
+      const boSub = document.getElementById("boSub");
       const barCols = [];
       const barEls = [];
-      let activeBarIdx = 1; // Oct
+      let activeBarIdx = 1;
+      let pinnedBarIdx = 1;
 
       MONTHS.forEach((m, i) => {
         const col = document.createElement("div");
@@ -2153,17 +2317,46 @@
       function placeBoTip(i) {
         activeBarIdx = i;
         barCols.forEach((c, k) => c.classList.toggle("on", k === i));
-        const bar = barEls[i];
         const col = barCols[i];
         const plotW = boPlot.clientWidth;
         const plotH = boPlot.clientHeight;
         if (!plotW || !plotH) return;
         const leftPx = col.offsetLeft + col.offsetWidth / 2;
-        const bottomPx = (BAR_VALS[i] / 4) * plotH;
+        const bottomPx = (Math.min(4, BAR_VALS[i]) / 4) * plotH;
         boTip.style.left = `${leftPx}px`;
         boTip.style.bottom = `${bottomPx}px`;
         boTip.textContent = `${MONTHS[i]} · ${BAR_VALS[i].toFixed(1)}k cases`;
       }
+
+      function setBoRange(rangeKey) {
+        const ds = BO_DATASETS[rangeKey];
+        if (!ds) return;
+        boRangeKey = rangeKey;
+        BAR_VALS = [...ds.vals];
+        pinnedBarIdx = ds.peak;
+        boRangeLabel.textContent = ds.label;
+        boSub.textContent = ds.sub;
+        boMenu.querySelectorAll(".bo-opt").forEach((o) => o.classList.toggle("on", o.dataset.range === rangeKey));
+        barEls.forEach((bar, i) => {
+          bar.style.height = `${(Math.min(4, BAR_VALS[i]) / 4) * 100}%`;
+        });
+        placeBoTip(pinnedBarIdx);
+      }
+
+      boRangeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = boMenu.classList.toggle("open");
+        boRangeBtn.setAttribute("aria-expanded", String(open));
+      });
+      boMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const opt = e.target.closest("[data-range]");
+        if (!opt) return;
+        setBoRange(opt.dataset.range);
+        boMenu.classList.remove("open");
+        boRangeBtn.setAttribute("aria-expanded", "false");
+        showToast(`Barrel Orders switched to ${BO_DATASETS[opt.dataset.range].label}`);
+      });
 
       boPlot.addEventListener("pointermove", (e) => {
         const col = e.target.closest(".bcol");
@@ -2171,9 +2364,12 @@
       });
       boPlot.addEventListener("click", (e) => {
         const col = e.target.closest(".bcol");
-        if (col) placeBoTip(Number(col.dataset.i));
+        if (col) {
+          pinnedBarIdx = Number(col.dataset.i);
+          placeBoTip(pinnedBarIdx);
+        }
       });
-      boPlot.addEventListener("pointerleave", () => placeBoTip(1));
+      boPlot.addEventListener("pointerleave", () => placeBoTip(pinnedBarIdx));
       window.addEventListener("resize", () => placeBoTip(activeBarIdx));
 
       // ---------- Synchronized Vineyard Data (10 Local WebPs + Block 07 Photo) ----------
@@ -2318,7 +2514,7 @@
           }
           const t0 = performance.now();
           function step(now) {
-            const p = Math.min(1, (now - t0) / dur);
+            const p = Math.max(0, Math.min(1, (now - t0) / dur));
             onUpdate(from + (to - from) * easeOutCubic(p));
             if (p < 1) requestAnimationFrame(step);
             else if (onDone) onDone();
@@ -2327,7 +2523,143 @@
         }, delay);
       }
 
+      // ---------- Unified Live Dashboard State & Helpers ----------
+      const state = {
+        tonnes: 48.6,
+        pickers: 14,
+        todayKg: 3920,
+        gradeA: 88,
+        woStep: 1,
+        videoPlaying: true,
+        unreadAlerts: 3,
+        messages: [
+          { ava: "TB", img: "images/crew-01-theo.webp", name: "Theo B.", text: "Block 07 ready for picking at first light.", time: "16m ago" },
+          { ava: "RM", img: "images/crew-02-ruby.webp", name: "Ruby M.", text: "Crew 2 finishing Block 05, moving next.", time: "42m ago" },
+          { ava: "CJ", img: "images/crew-03-carter.webp", name: "Carter J.", text: "Brix at 24.1 on Block 03. Looking good.", time: "1h ago" }
+        ]
+      };
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer = 0;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function renderMessagesList() {
+        const list = document.getElementById("msgsList");
+        list.innerHTML = state.messages.slice(0, 3).map((m) => `
+          <div class="mrow" role="button" tabindex="0">
+            <span class="ava42">${m.img ? `<img src="${m.img}" alt="${m.name}">` : m.ava}</span>
+            <div class="m-body">
+              <div class="m-name">${m.name}</div>
+              <div class="m-txt"></div>
+            </div>
+            <span class="m-time">${m.time}</span>
+          </div>
+        `).join("");
+        list.querySelectorAll(".m-txt").forEach((el, i) => {
+          el.textContent = state.messages[i].text;
+        });
+      }
+
+      function pushLiveMessage(msgObj, instant = false) {
+        state.messages.unshift(msgObj);
+        state.unreadAlerts++;
+        document.getElementById("bellDot").style.display = "block";
+        const msgsList = document.getElementById("msgsList");
+        const newRow = document.createElement("div");
+        newRow.className = "mrow";
+        newRow.setAttribute("role", "button");
+        newRow.setAttribute("tabindex", "0");
+        newRow.innerHTML = `
+          <span class="ava42">${msgObj.img ? `<img src="${msgObj.img}" alt="${msgObj.name}">` : msgObj.ava}</span>
+          <div class="m-body">
+            <div class="m-name"></div>
+            <div class="m-txt"></div>
+          </div>
+          <span class="m-time"></span>
+        `;
+        newRow.querySelector(".m-name").textContent = msgObj.name;
+        newRow.querySelector(".m-txt").textContent = msgObj.text;
+        newRow.querySelector(".m-time").textContent = msgObj.time;
+
+        const rows = [...msgsList.querySelectorAll(".mrow")];
+        const last = rows[rows.length - 1];
+        const rowH = rows[0] ? rows[0].getBoundingClientRect().height : 63;
+
+        if (instant || reducedMotion) {
+          if (last) last.remove();
+          msgsList.prepend(newRow);
+          return;
+        }
+        msgsList.prepend(newRow);
+        msgsList.animate([{ transform: `translateY(${-rowH}px)` }, { transform: "translateY(0)" }], { duration: 450, easing: EASE });
+        newRow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 80, easing: EASE, fill: "both" });
+        if (last) {
+          last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" })
+            .finished.then(() => last.remove()).catch(() => last.remove());
+        }
+      }
+
+      function prependCrew3Message(instant) {
+        pushLiveMessage({ ava: "C3", name: "Crew 3", text: "Picking started on Block 07.", time: "now" }, instant);
+      }
+
+      function setWoStep(step, notify = true) {
+        const clamped = Math.max(1, Math.min(4, step));
+        state.woStep = clamped;
+        const pct = clamped * 25;
+        const segs = document.querySelectorAll("#woSegs .seg");
+        segs.forEach((seg, i) => {
+          const on = i < clamped;
+          seg.classList.toggle("on", on);
+          const fill = seg.querySelector(".seg-fill");
+          fill.getAnimations().forEach((a) => a.cancel());
+          fill.style.width = on ? "100%" : "0%";
+        });
+        document.getElementById("woProgTxt").textContent = `Progress ${pct}%`;
+        document.getElementById("woStepTxt").textContent = `${clamped} of 4`;
+        if (notify) {
+          if (clamped === 4) {
+            pushLiveMessage({ ava: "TB", img: "images/crew-01-theo.webp", name: "Theo B.", text: "WO-0837 cellar intake complete.", time: "now" });
+            showToast("Work order WO-0837 complete (100%)");
+          } else {
+            showToast(`Work order WO-0837 set to Stage ${clamped} of 4 (${pct}%)`);
+          }
+        }
+      }
+
+      function applyPickersValue(nextVal) {
+        const clamped = Math.max(1, Math.min(20, nextVal));
+        const prev = state.pickers;
+        state.pickers = clamped;
+        const el = document.getElementById("pickersVal");
+        if (!reducedMotion && prev !== clamped) {
+          const dir = clamped > prev ? 1 : -1;
+          el.animate([{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: `translateY(${-40 * dir}%)` }], { duration: 150, easing: "ease-in", fill: "forwards" })
+            .finished.then(() => {
+              el.textContent = String(clamped);
+              el.animate([{ opacity: 0, transform: `translateY(${40 * dir}%)` }, { opacity: 1, transform: "translateY(0)" }], { duration: 240, easing: EASE, fill: "forwards" });
+            }).catch(() => { el.textContent = String(clamped); });
+        } else {
+          el.textContent = String(clamped);
+        }
+        const litCount = Math.max(1, Math.min(11, Math.round((clamped / 15) * 11)));
+        lolliSticks.forEach((g, i) => {
+          g.style.opacity = i < litCount ? "1" : "0.18";
+        });
+      }
+
       function runPickingChain() {
+        state.tonnes = 49.3;
+        state.todayKg = 4310;
+        state.gradeA = 91;
+        state.pickers = 15;
+        state.woStep = 3;
+
         const tonnesEl = document.getElementById("tonnesVal");
         const tClipRect = document.getElementById("tClipRect");
         const todayEl = document.getElementById("todayVal");
@@ -2337,7 +2669,6 @@
         const woProgTxt = document.getElementById("woProgTxt");
         const woStepTxt = document.getElementById("woStepTxt");
         const segFills = document.querySelectorAll("#woSegs .seg-fill");
-        const msgsList = document.getElementById("msgsList");
 
         if (reducedMotion) {
           tonnesEl.textContent = "49.3";
@@ -2395,8 +2726,10 @@
 
         // 1700ms: Work order segments 2 & 3 fill, Progress 25 -> 75%, Step 3 of 4 at 2200ms
         setTimeout(() => {
+          document.querySelectorAll("#woSegs .seg")[1].classList.add("on");
           segFills[1].animate([{ width: "0%" }, { width: "100%" }], { duration: 260, easing: EASE, fill: "forwards" });
           setTimeout(() => {
+            document.querySelectorAll("#woSegs .seg")[2].classList.add("on");
             segFills[2].animate([{ width: "0%" }, { width: "100%" }], { duration: 260, easing: EASE, fill: "forwards" });
           }, 250);
         }, 1700);
@@ -2405,43 +2738,6 @@
 
         // 2300ms: Prepend Crew 3 message
         setTimeout(() => prependCrew3Message(false), 2300);
-      }
-
-      function prependCrew3Message(instant) {
-        const msgsList = document.getElementById("msgsList");
-        const newRow = document.createElement("div");
-        newRow.className = "mrow";
-        newRow.innerHTML = `
-          <span class="ava42">C3</span>
-          <div class="m-body">
-            <div class="m-name">Crew 3</div>
-            <div class="m-txt">Picking started on Block 07.</div>
-          </div>
-          <span class="m-time">now</span>
-        `;
-        const rows = [...msgsList.querySelectorAll(".mrow")];
-        const last = rows[rows.length - 1];
-        const rowH = rows[0] ? rows[0].getBoundingClientRect().height : 63;
-
-        if (instant) {
-          if (last) last.remove();
-          msgsList.prepend(newRow);
-          return;
-        }
-
-        msgsList.prepend(newRow);
-        msgsList.animate(
-          [{ transform: `translateY(${-rowH}px)` }, { transform: "translateY(0)" }],
-          { duration: 450, easing: EASE }
-        );
-        newRow.animate(
-          [{ opacity: 0 }, { opacity: 1 }],
-          { duration: 380, delay: 80, easing: EASE, fill: "both" }
-        );
-        if (last) {
-          last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" })
-            .finished.then(() => last.remove()).catch(() => last.remove());
-        }
       }
 
       goBtn.addEventListener("pointerdown", () => {
@@ -2457,6 +2753,7 @@
           goBtn.classList.add("done");
           detBadge.textContent = "Crew 3 picking";
           detStats.innerHTML = "<span>Grade A 91%</span><span>Rain 0 mm</span><span>4.3 t picked</span>";
+          showToast("Crew 3 dispatched — Block 07 picking active");
           runPickingChain();
         } else {
           if (scoutedBlocks.has(currentBlock)) return;
@@ -2464,7 +2761,58 @@
           goBtn.classList.remove("pressing");
           goBtn.classList.add("done");
           detBadge.textContent = "Scout dispatched";
+          const mkStat = BLOCKS[currentBlock].marker.querySelector(".mk-stat");
+          if (mkStat) {
+            mkStat.textContent = " · Scouting";
+            mkStat.style.color = "var(--accent)";
+          }
+          const who = currentBlock === "03"
+            ? { ava: "CJ", img: "images/crew-03-carter.webp", name: "Carter J.", text: "En route to sample Block 03 Chardonnay." }
+            : { ava: "RM", img: "images/crew-02-ruby.webp", name: "Ruby M.", text: "Checking Block 05 Riesling readiness now." };
+          pushLiveMessage({ ...who, time: "now" });
+          showToast(`Scout dispatched to Block ${currentBlock}`);
         }
+      });
+
+      document.getElementById("detClose").addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeDet();
+      });
+
+      // Work order interactive segments + lead click
+      document.getElementById("woSegs").addEventListener("click", (e) => {
+        const seg = e.target.closest(".seg[data-step]");
+        if (seg) setWoStep(Number(seg.dataset.step));
+      });
+      document.getElementById("woSegs").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const seg = e.target.closest(".seg[data-step]");
+          if (seg) {
+            e.preventDefault();
+            setWoStep(Number(seg.dataset.step));
+          }
+        }
+      });
+      document.getElementById("woLeadBtn").addEventListener("click", () => openInspector("crews"));
+
+      // Messages card row click -> open dispatch
+      document.getElementById("msgsList").addEventListener("click", () => openInspector("messages"));
+      document.getElementById("msgsList").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openInspector("messages");
+        }
+      });
+
+      // Brand logo click -> clean Overview reset
+      document.querySelector("a.brand").addEventListener("click", (e) => {
+        e.preventDefault();
+        closeDet();
+        closeInspector();
+        alertsPop.classList.remove("open");
+        userPop.classList.remove("open");
+        boMenu.classList.remove("open");
+        setActiveNav("overview");
       });
 
       // ---------- Rail Hover, Click & Inspector (§6.1, §6.2) ----------
@@ -2560,6 +2908,9 @@
 
       function openInspector(tab, extraKey) {
         alertsPop.classList.remove("open");
+        userPop.classList.remove("open");
+        boMenu.classList.remove("open");
+
         if (tab === "blocks") {
           inspTitle.textContent = "Vineyard Blocks";
           inspSub.textContent = "Tap any block card to inspect on the aerial map";
@@ -2578,7 +2929,7 @@
                 <div class="icard-b">
                   <div class="icard-t">Block 03 · Chardonnay</div>
                   <div class="icard-s">4.8 ha · 11,400 vines</div>
-                  <div class="icard-m">Ripening · 22.4 Bx</div>
+                  <div class="icard-m">${scoutedBlocks.has("03") ? "Scouting · 22.4 Bx" : "Ripening · 22.4 Bx"}</div>
                 </div>
               </button>
               <button class="icard" type="button" data-jump-block="05">
@@ -2586,13 +2937,13 @@
                 <div class="icard-b">
                   <div class="icard-t">Block 05 · Riesling</div>
                   <div class="icard-s">3.9 ha · 9,600 vines</div>
-                  <div class="icard-m">Ripening · 21.8 Bx</div>
+                  <div class="icard-m">${scoutedBlocks.has("05") ? "Scouting · 21.8 Bx" : "Ripening · 21.8 Bx"}</div>
                 </div>
               </button>
             </div>`;
         } else if (tab === "crews") {
           inspTitle.textContent = "Field Crews & Leads";
-          inspSub.textContent = `${pickingStarted ? "15" : "14"} of 20 pickers active across autumn blocks`;
+          inspSub.textContent = `${state.pickers} of 20 pickers active across autumn blocks`;
           inspBody.innerHTML = `
             <div class="insp-grid">
               <div class="icard">
@@ -2600,7 +2951,8 @@
                 <div class="icard-b">
                   <div class="icard-t">Theo B. · Crew 3</div>
                   <div class="icard-s">Field Lead · Block 07</div>
-                  <div class="icard-m">${pickingStarted ? "Picking WO-0837 (75%)" : "Staged at Block 07"}</div>
+                  <div class="icard-m">${pickingStarted ? `Picking WO-0837 (${state.woStep * 25}%)` : "Staged at Block 07"}</div>
+                  <div class="insp-ctrl-row"><button class="insp-pill-btn ghost" type="button" data-ping-crew="theo">Radio ping</button></div>
                 </div>
               </div>
               <div class="icard">
@@ -2609,6 +2961,7 @@
                   <div class="icard-t">Ruby M. · Crew 2</div>
                   <div class="icard-s">Harvest Lead · Block 05</div>
                   <div class="icard-m">Finishing Block 05</div>
+                  <div class="insp-ctrl-row"><button class="insp-pill-btn ghost" type="button" data-ping-crew="ruby">Radio ping</button></div>
                 </div>
               </div>
               <div class="icard">
@@ -2617,6 +2970,7 @@
                   <div class="icard-t">Carter J. · QA</div>
                   <div class="icard-s">Viticulturist · Block 03</div>
                   <div class="icard-m">Brix sampling 24.1</div>
+                  <div class="insp-ctrl-row"><button class="insp-pill-btn ghost" type="button" data-ping-crew="carter">Radio ping</button></div>
                 </div>
               </div>
             </div>`;
@@ -2631,23 +2985,25 @@
                 <div class="ttl" style="font-size:17px">Varietal Harvest Profile</div>
                 <p style="font-size:13px;line-height:1.5;color:rgba(246,234,216,.84);margin-top:8px">${v.note}</p>
                 <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-                  <span class="chip">${pickingStarted ? "91% Grade A" : "88% Grade A"}</span>
+                  <span class="chip">${state.gradeA}% Grade A</span>
                   <span class="chip">Zero Rain</span>
                 </div>
               </div>
             </div>`;
         } else if (tab === "harvest-brief") {
           inspTitle.textContent = "Live Harvest Briefing";
-          inspSub.textContent = "Dawn picking telemetry synced with Block 07";
+          inspSub.textContent = "Dawn picking telemetry & live intake controls";
           inspBody.innerHTML = `
             <div class="insp-hero">
               <img src="images/harvest-valley-mist.webp" alt="Misty autumn vineyard valley">
               <div>
-                <div class="ttl" style="font-size:17px">${pickingStarted ? "49.3 t Total Intake" : "48.6 t Total Intake"}</div>
-                <p style="font-size:13px;line-height:1.5;color:rgba(246,234,216,.84);margin-top:8px">Morning valley mist has cleared over the upper ridge. ${pickingStarted ? "Crew 3 is actively picking Block 07 with 4,310 kg logged today." : "Block 07 is cleared for immediate picking at 24.1 Brix."}</p>
-                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-                  <span class="chip">${pickingStarted ? "15 Pickers" : "14 Pickers"}</span>
-                  <span class="chip">${pickingStarted ? "WO 75%" : "WO 25%"}</span>
+                <div class="ttl" style="font-size:17px" id="briefHeadline">${state.tonnes.toFixed(1)} t · ${state.todayKg.toLocaleString("en-US")} kg today</div>
+                <p style="font-size:13px;line-height:1.5;color:rgba(246,234,216,.84);margin-top:8px">Active pickers: <strong id="briefPickers">${state.pickers}</strong>/20 · Grade A: <strong id="briefGrade">${state.gradeA}%</strong> · WO-0837 at ${state.woStep * 25}%.</p>
+                <div class="insp-ctrl-row">
+                  <button class="insp-pill-btn" type="button" id="logBinBtn">+ Log 250 kg Bin</button>
+                  <button class="insp-pill-btn ghost" type="button" id="pickerMinusBtn">− Picker</button>
+                  <button class="insp-pill-btn ghost" type="button" id="pickerPlusBtn">+ Picker</button>
+                  <button class="insp-pill-btn ghost" type="button" id="gradeBoostBtn">Grade A +1%</button>
                 </div>
               </div>
             </div>`;
@@ -2655,48 +3011,56 @@
           const m = MONTHS[activeBarIdx];
           const v = BAR_VALS[activeBarIdx].toFixed(1);
           inspTitle.textContent = `Cellar & Barrel Orders · ${m}`;
-          inspSub.textContent = `${v}k cases scheduled · French oak & reserve lots`;
+          inspSub.textContent = `${v}k cases scheduled · ${BO_DATASETS[boRangeKey].label}`;
           inspBody.innerHTML = `
             <div class="insp-hero">
               <img src="images/cellar-reserve-harvest.webp" alt="Autumn reserve Pinot harvest">
               <div>
-                <div class="ttl" style="font-size:17px">${m} Allocation: ${v}k Cases</div>
+                <div class="ttl" style="font-size:17px" id="orderAllocTitle">${m} Allocation: ${v}k Cases</div>
                 <p style="font-size:13px;line-height:1.5;color:rgba(246,234,216,.84);margin-top:8px">French oak puncheons and stainless chillers reserved for incoming Pinot noir, Chardonnay, and late-harvest Riesling lots.</p>
-                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-                  <span class="chip">Oct Peak 3.1k</span>
-                  <span class="chip">12-Mo Forecast</span>
+                <div class="insp-ctrl-row">
+                  <button class="insp-pill-btn" type="button" id="reserveCasesBtn">+ Reserve 0.2k Cases</button>
+                  <button class="insp-pill-btn ghost" type="button" data-jump-block="07">View Block 07</button>
                 </div>
               </div>
             </div>`;
         } else if (tab === "messages") {
           inspTitle.textContent = "Field Crew Dispatch";
-          inspSub.textContent = "Send live radio note to Recent Messages";
+          inspSub.textContent = "Send live radio note or quick-reply to Recent Messages";
+          const threadHtml = state.messages.slice(0, 5).map((m) => `
+            <div class="icard">
+              <div class="icard-b" style="display:flex;gap:10px;align-items:center">
+                <span class="ava34">${m.img ? `<img src="${m.img}" alt="${m.name}">` : m.ava}</span>
+                <div style="flex:1;min-width:0">
+                  <div class="icard-t">${m.name} <span style="color:var(--muted);font-weight:400;font-size:11px">· ${m.time}</span></div>
+                  <div class="icard-s" style="color:rgba(246,234,216,.85)">${m.text}</div>
+                </div>
+              </div>
+            </div>
+          `).join("");
           inspBody.innerHTML = `
             <div class="insp-compose">
               <input id="quickMsgInput" type="text" placeholder="Message crews (e.g. Route trailer to Block 07)..." maxlength="90">
               <button class="insp-send" id="quickMsgSend" type="button">Send</button>
             </div>
-            <div class="insp-grid">
-              <div class="icard"><img src="images/crew-01-theo.webp" alt="Theo B."><div class="icard-b"><div class="icard-t">Theo B.</div><div class="icard-s">Block 07 ready at first light.</div></div></div>
-              <div class="icard"><img src="images/crew-02-ruby.webp" alt="Ruby M."><div class="icard-b"><div class="icard-t">Ruby M.</div><div class="icard-s">Finishing Block 05, moving next.</div></div></div>
-              <div class="icard"><img src="images/crew-03-carter.webp" alt="Carter J."><div class="icard-b"><div class="icard-t">Carter J.</div><div class="icard-s">Brix at 24.1 on Block 03.</div></div></div>
-            </div>`;
+            <div class="qchips">
+              <button class="qchip" type="button" data-qmsg="Route trailer to Block 07">Route trailer to Block 07</button>
+              <button class="qchip" type="button" data-qmsg="Confirm Block 03 Brix sample">Confirm Block 03 Brix</button>
+              <button class="qchip" type="button" data-qmsg="Shift rotation at 11:00">Shift rotation at 11:00</button>
+            </div>
+            ${threadHtml}`;
           const sendBtn = document.getElementById("quickMsgSend");
           const msgIn = document.getElementById("quickMsgInput");
-          sendBtn.addEventListener("click", () => {
-            const val = msgIn.value.trim();
+          const submitMsg = (txt) => {
+            const val = (txt || msgIn.value).trim();
             if (!val) return;
-            const list = document.getElementById("msgsList");
-            const rows = [...list.querySelectorAll(".mrow")];
-            if (rows[rows.length - 1]) rows[rows.length - 1].remove();
-            const r = document.createElement("div");
-            r.className = "mrow";
-            r.innerHTML = `<span class="ava42">LM</span><div class="m-body"><div class="m-name">Lena M.</div><div class="m-txt"></div></div><span class="m-time">now</span>`;
-            r.querySelector(".m-txt").textContent = val;
-            list.prepend(r);
+            pushLiveMessage({ ava: "LM", name: "Lena M.", text: val, time: "now" });
             msgIn.value = "";
-            closeInspector();
-          });
+            showToast("Radio message sent to crews");
+            openInspector("messages");
+          };
+          sendBtn.addEventListener("click", () => submitMsg());
+          msgIn.addEventListener("keydown", (e) => { if (e.key === "Enter") submitMsg(); });
         }
         inspector.classList.add("open");
         inspector.setAttribute("aria-hidden", "false");
@@ -2707,8 +3071,67 @@
         if (jb) {
           closeInspector();
           openDet(jb.dataset.jumpBlock);
+          return;
+        }
+        const qm = e.target.closest("[data-qmsg]");
+        if (qm) {
+          pushLiveMessage({ ava: "LM", name: "Lena M.", text: qm.dataset.qmsg, time: "now" });
+          showToast("Quick radio note sent");
+          openInspector("messages");
+          return;
+        }
+        const pc = e.target.closest("[data-ping-crew]");
+        if (pc) {
+          const replies = {
+            theo: { ava: "TB", img: "images/crew-01-theo.webp", name: "Theo B.", text: "Copy Lena — Crew 3 holding steady at 24.1 Bx." },
+            ruby: { ava: "RM", img: "images/crew-02-ruby.webp", name: "Ruby M.", text: "Crew 2 finishing final rows on Block 05." },
+            carter: { ava: "CJ", img: "images/crew-03-carter.webp", name: "Carter J.", text: "Refractometer check logged on Block 03." }
+          };
+          const r = replies[pc.dataset.pingCrew];
+          if (r) {
+            pushLiveMessage({ ...r, time: "now" });
+            showToast(`Radio check-in received from ${r.name}`);
+          }
+          return;
+        }
+        if (e.target.id === "logBinBtn") {
+          state.todayKg += 250;
+          state.tonnes = +(state.tonnes + 0.25).toFixed(2);
+          document.getElementById("todayVal").textContent = state.todayKg.toLocaleString("en-US");
+          document.getElementById("tonnesVal").textContent = state.tonnes.toFixed(1);
+          document.getElementById("tClipRect").setAttribute("width", "182");
+          document.getElementById("dClipRect").setAttribute("width", "190");
+          const hl = document.getElementById("briefHeadline");
+          if (hl) hl.textContent = `${state.tonnes.toFixed(1)} t · ${state.todayKg.toLocaleString("en-US")} kg today`;
+          showToast("Logged +250 kg bin to harvest intake");
+        } else if (e.target.id === "pickerMinusBtn") {
+          applyPickersValue(state.pickers - 1);
+          const bp = document.getElementById("briefPickers");
+          if (bp) bp.textContent = String(state.pickers);
+          showToast(`Pickers adjusted to ${state.pickers}`);
+        } else if (e.target.id === "pickerPlusBtn") {
+          applyPickersValue(state.pickers + 1);
+          const bp = document.getElementById("briefPickers");
+          if (bp) bp.textContent = String(state.pickers);
+          showToast(`Pickers adjusted to ${state.pickers}`);
+        } else if (e.target.id === "gradeBoostBtn") {
+          state.gradeA = state.gradeA >= 96 ? 88 : state.gradeA + 1;
+          paintGauge(state.gradeA);
+          document.getElementById("gradeVal").textContent = `${state.gradeA}%`;
+          const bg = document.getElementById("briefGrade");
+          if (bg) bg.textContent = `${state.gradeA}%`;
+          showToast(`Grade A audit updated to ${state.gradeA}%`);
+        } else if (e.target.id === "reserveCasesBtn") {
+          BAR_VALS[activeBarIdx] = +(Math.min(4.0, BAR_VALS[activeBarIdx] + 0.2)).toFixed(1);
+          barEls[activeBarIdx].style.height = `${(BAR_VALS[activeBarIdx] / 4) * 100}%`;
+          pinnedBarIdx = activeBarIdx;
+          placeBoTip(activeBarIdx);
+          const ot = document.getElementById("orderAllocTitle");
+          if (ot) ot.textContent = `${MONTHS[activeBarIdx]} Allocation: ${BAR_VALS[activeBarIdx].toFixed(1)}k Cases`;
+          showToast(`Reserved +0.2k cases for ${MONTHS[activeBarIdx]}`);
         }
       });
+
       document.getElementById("inspClose").addEventListener("click", () => {
         closeInspector();
         rrows.forEach((r) => r.classList.toggle("active", r.dataset.nav === "overview"));
@@ -2716,6 +3139,9 @@
       });
 
       document.getElementById("ovExpand").addEventListener("click", () => openInspector("harvest-brief"));
+      document.querySelectorAll("#ov .info[data-metric]").forEach((btn) => {
+        btn.addEventListener("click", () => openInspector("harvest-brief", btn.dataset.metric));
+      });
       document.getElementById("woInfoBtn").addEventListener("click", () => openInspector("crews"));
       document.getElementById("viewAllMsgs").addEventListener("click", () => openInspector("messages"));
       document.getElementById("boFilterBtn").addEventListener("click", () => openInspector("orders"));
@@ -2726,18 +3152,126 @@
 
       // Top-right Bell alerts popover
       const bellBtn = document.getElementById("bellBtn");
+      const bellDot = document.getElementById("bellDot");
       bellBtn.addEventListener("click", (e) => {
         e.stopPropagation();
+        userPop.classList.remove("open");
         alertsPop.innerHTML = `
-          <div class="al-item"><img src="${BLOCKS["07"].photo}" alt=""><div><strong>Block 07</strong> ${pickingStarted ? "picking at 75%" : "at 24.1 Brix target"}</div></div>
-          <div class="al-item"><img src="images/crew-02-ruby.webp" alt=""><div><strong>Ruby M.</strong> wrapping Block 05</div></div>
-          <div class="al-item"><img src="images/harvest-valley-mist.webp" alt=""><div><strong>Valley Mist</strong> clearing across Block 03</div></div>
+          <div class="pop-head"><span>Vineyard Alerts (${state.unreadAlerts})</span><button class="pop-link" type="button" id="markReadBtn">Mark all read</button></div>
+          <button class="al-item" type="button" data-al="b07"><img src="${BLOCKS["07"].photo}" alt=""><div><strong>Block 07</strong> ${pickingStarted ? "picking at 75%" : "at 24.1 Brix target"}</div></button>
+          <button class="al-item" type="button" data-al="crews"><img src="images/crew-02-ruby.webp" alt=""><div><strong>Ruby M.</strong> wrapping Block 05</div></button>
+          <button class="al-item" type="button" data-al="brief"><img src="images/harvest-valley-mist.webp" alt=""><div><strong>Valley Mist</strong> clearing across Block 03</div></button>
         `;
         alertsPop.classList.toggle("open");
       });
-      alertsPop.addEventListener("click", (e) => e.stopPropagation());
+      alertsPop.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target.id === "markReadBtn") {
+          state.unreadAlerts = 0;
+          bellDot.style.display = "none";
+          alertsPop.classList.remove("open");
+          showToast("All vineyard alerts marked as read");
+          return;
+        }
+        const item = e.target.closest("[data-al]");
+        if (!item) return;
+        alertsPop.classList.remove("open");
+        if (item.dataset.al === "b07") openDet("07");
+        else if (item.dataset.al === "crews") openInspector("crews");
+        else openInspector("harvest-brief");
+      });
 
-      // Live Search Command Palette
+      // Manager Profile Control Popover (#userPill -> #userPop)
+      const userPill = document.getElementById("userPill");
+      const userPop = document.getElementById("userPop");
+
+      function resetSimulation() {
+        pickingStarted = false;
+        scoutedBlocks.clear();
+        state.tonnes = 48.6;
+        state.pickers = 14;
+        state.todayKg = 3920;
+        state.gradeA = 88;
+        state.woStep = 1;
+        state.unreadAlerts = 3;
+        state.messages = [
+          { ava: "TB", img: "images/crew-01-theo.webp", name: "Theo B.", text: "Block 07 ready for picking at first light.", time: "16m ago" },
+          { ava: "RM", img: "images/crew-02-ruby.webp", name: "Ruby M.", text: "Crew 2 finishing Block 05, moving next.", time: "42m ago" },
+          { ava: "CJ", img: "images/crew-03-carter.webp", name: "Carter J.", text: "Brix at 24.1 on Block 03. Looking good.", time: "1h ago" }
+        ];
+        document.getElementById("tonnesVal").textContent = "48.6";
+        document.getElementById("tClipRect").setAttribute("width", "150");
+        document.getElementById("todayVal").textContent = "3,920";
+        document.getElementById("dClipRect").setAttribute("width", "160");
+        document.getElementById("pickersVal").textContent = "14";
+        lolliSticks.forEach((g, i) => { g.style.opacity = i === 10 ? "0" : "1"; });
+        paintGauge(88);
+        document.getElementById("gradeVal").textContent = "88%";
+        setWoStep(1, false);
+        renderMessagesList();
+        ["03", "05"].forEach((id) => {
+          const st = BLOCKS[id].marker.querySelector(".mk-stat");
+          if (st) { st.textContent = " · Ripening"; st.style.color = ""; }
+        });
+        bellDot.style.display = "block";
+        setBoRange("next12");
+        closeDet();
+        closeInspector();
+        setActiveNav("overview");
+        showToast("Dashboard reset to initial harvest state");
+      }
+
+      userPill.addEventListener("click", (e) => {
+        e.stopPropagation();
+        alertsPop.classList.remove("open");
+        userPop.innerHTML = `
+          <div class="pop-head"><span>Lena M. · Dawn Shift</span><span class="chip">Active</span></div>
+          <div style="font-size:12px;color:var(--muted);padding:0 4px">${state.tonnes.toFixed(1)} t logged · ${state.pickers} pickers · ${state.gradeA}% Grade A</div>
+          <button class="al-item" type="button" id="toggleVideoBtn"><strong>${state.videoPlaying ? "Pause" : "Resume"} Aerial Mist Loop</strong></button>
+          <button class="al-item" type="button" id="exportReportBtn"><strong>Export Shift Report (.json)</strong></button>
+          <button class="al-item" type="button" id="resetSimBtn" style="color:var(--accent)"><strong>Reset Harvest Simulation</strong></button>
+        `;
+        userPop.classList.toggle("open");
+      });
+
+      userPop.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target.closest("#toggleVideoBtn")) {
+          state.videoPlaying = !state.videoPlaying;
+          if (state.videoPlaying) {
+            activeV.play().catch(() => {});
+            showToast("Aerial mist loop resumed");
+          } else {
+            bgA.pause();
+            bgB.pause();
+            showToast("Aerial mist loop paused");
+          }
+          userPop.classList.remove("open");
+        } else if (e.target.closest("#exportReportBtn")) {
+          const blob = new Blob([JSON.stringify({
+            vineyard: "Vintra Autumn Estate",
+            manager: "Lena M.",
+            timestamp: new Date().toISOString(),
+            metrics: { tonnes: state.tonnes, pickers: state.pickers, todayKg: state.todayKg, gradeA: state.gradeA, workOrderStep: `${state.woStep}/4` },
+            block07Picking: pickingStarted,
+            barrelOrdersRange: boRangeKey,
+            barrelValuesK: BAR_VALS
+          }, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "vintra-harvest-report.json";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 500);
+          userPop.classList.remove("open");
+          showToast("Exported vintra-harvest-report.json");
+        } else if (e.target.closest("#resetSimBtn")) {
+          userPop.classList.remove("open");
+          resetSimulation();
+        }
+      });
+
+      // Live Search Command Palette (+ Keyboard Navigation)
       const SEARCH_INDEX = [
         { title: "Block 07 · Pinot noir", sub: "Ready · 24.1 Brix · 6.2 ha", img: BLOCKS["07"].photo, act: () => openDet("07") },
         { title: "Block 03 · Chardonnay", sub: "Ripening · 22.4 Brix · 4.8 ha", img: "images/block-03-chardonnay.webp", act: () => openDet("03") },
@@ -2752,14 +3286,16 @@
       ];
       const searchInput = document.getElementById("searchInput");
       const searchDrop = document.getElementById("searchDrop");
+      let searchHi = -1;
 
       function renderSearch(q) {
         const term = q.trim().toLowerCase();
         const matches = term
           ? SEARCH_INDEX.filter((it) => it.title.toLowerCase().includes(term) || it.sub.toLowerCase().includes(term)).slice(0, 5)
           : SEARCH_INDEX.slice(0, 4);
+        searchHi = matches.length ? 0 : -1;
         searchDrop.innerHTML = matches.map((m, i) => `
-          <button class="sres" type="button" data-si="${SEARCH_INDEX.indexOf(m)}">
+          <button class="sres${i === 0 ? " active" : ""}" type="button" data-si="${SEARCH_INDEX.indexOf(m)}">
             <img src="${m.img}" alt="">
             <span><span class="sres-t">${m.title}</span><span class="sres-s">${m.sub}</span></span>
           </button>
@@ -2768,6 +3304,22 @@
       }
       searchInput.addEventListener("focus", () => renderSearch(searchInput.value));
       searchInput.addEventListener("input", () => renderSearch(searchInput.value));
+      searchInput.addEventListener("keydown", (e) => {
+        const rows = [...searchDrop.querySelectorAll(".sres")];
+        if (!rows.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          searchHi = (searchHi + 1) % rows.length;
+          rows.forEach((r, i) => r.classList.toggle("active", i === searchHi));
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          searchHi = (searchHi - 1 + rows.length) % rows.length;
+          rows.forEach((r, i) => r.classList.toggle("active", i === searchHi));
+        } else if (e.key === "Enter" && searchHi >= 0 && rows[searchHi]) {
+          e.preventDefault();
+          rows[searchHi].click();
+        }
+      });
       searchDrop.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-si]");
         if (!btn) return;
@@ -2781,6 +3333,9 @@
       document.addEventListener("click", () => {
         closeDet();
         alertsPop.classList.remove("open");
+        userPop.classList.remove("open");
+        boMenu.classList.remove("open");
+        boRangeBtn.setAttribute("aria-expanded", "false");
         searchDrop.classList.remove("open");
       });
       document.addEventListener("keydown", (e) => {
@@ -2788,6 +3343,9 @@
           closeDet();
           closeInspector();
           alertsPop.classList.remove("open");
+          userPop.classList.remove("open");
+          boMenu.classList.remove("open");
+          boRangeBtn.setAttribute("aria-expanded", "false");
           searchDrop.classList.remove("open");
         }
       });
