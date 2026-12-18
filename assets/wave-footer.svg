@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 140" width="1200" height="140" role="img" aria-label="Vintra Footer Banner">
+  <defs>
+    <radialGradient id="vglow" cx="50%" cy="60%" r="48%">
+      <stop offset="0%" stop-color="#f2b25c" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#1a0f06" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .line-glow { animation: lglow 4.5s ease-in-out infinite; }
+      @keyframes lglow {
+        0%, 100% { stroke-opacity: 0.45; }
+        50%      { stroke-opacity: 0.95; }
+      }
+    </style>
+  </defs>
+  <rect width="1200" height="140" rx="22" fill="#1a0f06"/>
+  <rect width="1200" height="140" rx="22" fill="url(#vglow)"/>
+  <path class="line-glow" d="M0,34 Q300,6 600,32 T1200,26" fill="none" stroke="#f2b25c" stroke-width="2.2"/>
+  <text x="600" y="96" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="56" font-weight="700" letter-spacing="10" fill="#f6ead8" fill-opacity="0.10">VINTRA</text>
+  <text x="600" y="93" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="2.4" fill="#f2b25c">MIT LICENSED · VINEYARD OPERATIONS TELEMETRY</text>
+</svg>

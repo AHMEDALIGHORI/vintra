@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="en" class="intro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vintra — Vineyard Operations</title>
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261215_193030_acc336de-971a-4416-9e71-7f43ff8464d0.png&w=1600&q=85" as="image">
+  <style>
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url("fonts/inter-latin.woff2") format("woff2"),
+           url("https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2") format("woff2");
+    }
+
+    :root {
+      --card: rgba(31, 20, 10, .80);
+      --tile: rgba(255, 232, 200, .045);
+      --line: rgba(255, 226, 190, .10);
+      --line2: rgba(255, 226, 190, .16);
+      --text: #f6ead8;
+      --muted: #a8937a;
+      --accent: #f2b25c;
+      --accent-d: #c8873a;
+      --ink: #2b1a06;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --u: min(calc(100vw / 1440), calc(100vh / 900));
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #1a0f06;
+      color: var(--text);
+      font-family: "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+      height: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    svg { display: block; }
+
+    html.intro .rv,
+    html.intro .plate {
+      opacity: 0;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ==================== MAP & WORLD BOX (§4, §6b) ==================== */
+    .map {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      container-type: size;
+      z-index: 1;
+    }
+
+    .world {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100cqw, calc(100cqh * 2688 / 1520));
+      aspect-ratio: 2688 / 1520;
+      transform: translate(-50%, -50%);
+    }
+
+    .plate,
+    .bgv {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .bgv {
+      opacity: 0;
+      transition: opacity .2s linear;
+    }
+    .bgv.on { opacity: 1; }
+
+    .field-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .field-fill {
+      fill: var(--accent);
+      opacity: 0;
+      transition: opacity .6s var(--ease);
+    }
+    .field-line {
+      fill: none;
+      stroke: #ffe7bf;
+      stroke-width: 3.2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      opacity: .9;
+    }
+    .ripe {
+      fill: var(--accent);
+      opacity: 0;
+      transition: opacity .6s var(--ease);
+    }
+    .canopy-wash {
+      fill: #84c97a;
+      opacity: 0;
+      transition: opacity .6s var(--ease);
+    }
+    body.layer-harvest .field-fill { opacity: .34; }
+    body.layer-harvest .ripe { opacity: .38; }
+    body.layer-canopy .canopy-wash { opacity: .20; }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(120% 90% at 60% 45%, transparent 55%, rgba(20, 10, 3, .38) 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* ==================== MAP MARKERS (§5) ==================== */
+    .mk {
+      position: absolute;
+      width: 0;
+      height: 0;
+      z-index: 4;
+    }
+    .mk.is-open { z-index: 6; }
+    .mk-dot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(var(--u) * 15);
+      height: calc(var(--u) * 15);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 calc(var(--u) * 3) rgba(31, 20, 10, .35), 0 calc(var(--u) * 2) calc(var(--u) * 8) rgba(0, 0, 0, .35);
+      pointer-events: none;
+    }
+    .mk-stem {
+      position: absolute;
+      left: 0;
+      bottom: calc(var(--u) * 7);
+      width: calc(var(--u) * 1.2);
+      height: calc(var(--u) * 14);
+      transform: translateX(-50%);
+      background: rgba(255, 236, 210, .55);
+      pointer-events: none;
+    }
+    .mk-pill {
+      position: absolute;
+      left: 0;
+      bottom: calc(var(--u) * 21);
+      transform: translateX(-50%);
+      height: calc(var(--u) * 33);
+      min-height: 26px;
+      padding: 0 calc(var(--u) * 15) 0 calc(var(--u) * 13);
+      border-radius: calc(var(--u) * 17);
+      background: rgba(31, 20, 10, .82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 7);
+      white-space: nowrap;
+      font-size: max(11.5px, calc(var(--u) * 15));
+      font-weight: 500;
+      color: var(--text);
+      transition: background-color .2s var(--ease), border-color .2s var(--ease);
+    }
+    .mk-pill:hover {
+      background: rgba(45, 29, 14, .9);
+      border-color: var(--line2);
+    }
+    .mk-pdot {
+      width: calc(var(--u) * 8);
+      height: calc(var(--u) * 8);
+      min-width: 6px;
+      min-height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .mk-stat { color: var(--muted); }
+    .mk-brix {
+      display: none;
+      margin-left: calc(var(--u) * 4);
+      padding: calc(var(--u) * 1.5) calc(var(--u) * 6);
+      border-radius: 99px;
+      background: rgba(242, 178, 92, .18);
+      color: var(--accent);
+      font-size: max(11px, calc(var(--u) * 11));
+      font-weight: 600;
+    }
+    body.layer-brix .mk-brix { display: inline-block; }
+
+    .mk.ready .mk-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 calc(var(--u) * 3) rgba(255, 231, 191, .9), 0 0 calc(var(--u) * 14) rgba(242, 178, 92, .7);
+    }
+    .mk.ready .mk-dot::after {
+      content: "";
+      position: absolute;
+      inset: calc(var(--u) * -9);
+      border-radius: 50%;
+      border: 1px solid rgba(242, 178, 92, .55);
+      animation: ping 2.4s var(--ease) infinite;
+    }
+    .mk.ready .mk-stem { background: rgba(255, 231, 191, .8); }
+    .mk.ready .mk-pdot { background: var(--accent); }
+    .mk.ready .mk-stat { color: var(--accent); }
+
+    @keyframes ping {
+      0%   { transform: scale(.4); opacity: .9; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* ==================== SHARED GLASS CARD & PIECES (§5) ==================== */
+    .card {
+      position: absolute;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--u) * 20);
+      backdrop-filter: blur(18px) saturate(1.15);
+      -webkit-backdrop-filter: blur(18px) saturate(1.15);
+      box-shadow: 0 calc(var(--u) * 18) calc(var(--u) * 40) rgba(12, 6, 1, .35);
+      z-index: 4;
+    }
+    .ttl {
+      font-size: max(14px, calc(var(--u) * 21));
+      font-weight: 500;
+      letter-spacing: -.01em;
+      line-height: 1.2;
+    }
+    .sub {
+      font-size: max(11px, calc(var(--u) * 13));
+      color: var(--muted);
+      margin-top: calc(var(--u) * 3);
+    }
+    .ibtn {
+      width: calc(var(--u) * 38);
+      height: calc(var(--u) * 38);
+      min-width: 28px;
+      min-height: 28px;
+      border-radius: calc(var(--u) * 11);
+      background: rgba(255, 232, 200, .06);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color .2s var(--ease);
+      flex-shrink: 0;
+    }
+    .ibtn:hover { background: rgba(255, 232, 200, .12); }
+    .ibtn svg { width: calc(var(--u) * 17); height: calc(var(--u) * 17); min-width: 14px; min-height: 14px; }
+
+    .chip {
+      height: calc(var(--u) * 20);
+      min-height: 18px;
+      padding: 0 calc(var(--u) * 8);
+      border-radius: calc(var(--u) * 10);
+      background: var(--accent);
+      color: var(--ink);
+      font-size: max(11px, calc(var(--u) * 11.5));
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .info {
+      width: calc(var(--u) * 18);
+      height: calc(var(--u) * 18);
+      min-width: 16px;
+      min-height: 16px;
+      border-radius: 50%;
+      background: rgba(255, 232, 200, .13);
+      font-size: max(11px, calc(var(--u) * 11));
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    /* ==================== TOP BAR (§5) ==================== */
+    .brand-grp {
+      position: fixed;
+      top: calc(var(--u) * 20);
+      left: calc(50% - var(--u) * 303);
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 27);
+      z-index: 7;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 10);
+    }
+    .logo-sq {
+      width: calc(var(--u) * 38);
+      height: calc(var(--u) * 38);
+      min-width: 30px;
+      min-height: 30px;
+      border-radius: calc(var(--u) * 10);
+      background: linear-gradient(160deg, #f7c06d, #e9a043);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-sq svg { width: calc(var(--u) * 24); height: calc(var(--u) * 24); color: var(--ink); }
+    .wordmark {
+      font-size: max(20px, calc(var(--u) * 31));
+      font-weight: 500;
+      letter-spacing: -.02em;
+      line-height: 1;
+    }
+
+    .search-wrap { position: relative; }
+    .search-pill {
+      width: calc(var(--u) * 419);
+      height: calc(var(--u) * 46);
+      border-radius: calc(var(--u) * 23);
+      padding: 0 calc(var(--u) * 19);
+      background: rgba(31, 20, 10, .80);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 10);
+    }
+    .search-pill svg { width: calc(var(--u) * 19); height: calc(var(--u) * 19); color: rgba(246, 234, 216, .78); flex-shrink: 0; }
+    .search-pill input {
+      flex: 1;
+      min-width: 0;
+      background: none;
+      border: 0;
+      color: var(--text);
+      font-family: inherit;
+      font-size: max(12px, calc(var(--u) * 15));
+      outline: none;
+    }
+    .search-pill input::placeholder { color: rgba(246, 234, 216, .78); }
+
+    .search-drop {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + var(--u) * 8);
+      background: rgba(31, 20, 10, .94);
+      border: 1px solid var(--line2);
+      border-radius: calc(var(--u) * 16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 calc(var(--u) * 18) calc(var(--u) * 40) rgba(10, 5, 0, .55);
+      padding: calc(var(--u) * 6);
+      display: none;
+      flex-direction: column;
+      gap: calc(var(--u) * 4);
+      z-index: 20;
+    }
+    .search-drop.open { display: flex; }
+    .sres {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 10);
+      padding: calc(var(--u) * 7) calc(var(--u) * 10);
+      border-radius: calc(var(--u) * 11);
+      text-align: left;
+      transition: background-color .16s var(--ease);
+    }
+    .sres:hover { background: rgba(255, 232, 200, .10); }
+    .sres img {
+      width: calc(var(--u) * 34);
+      height: calc(var(--u) * 34);
+      border-radius: calc(var(--u) * 8);
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+    }
+    .sres-t { font-size: max(12px, calc(var(--u) * 13.5)); font-weight: 500; display: block; }
+    .sres-s { font-size: max(11px, calc(var(--u) * 11.5)); color: var(--muted); display: block; }
+
+    .user-grp {
+      position: fixed;
+      top: calc(var(--u) * 15);
+      right: calc(var(--u) * 23);
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 18);
+      z-index: 7;
+    }
+    .bell-btn {
+      position: relative;
+      width: calc(var(--u) * 50);
+      height: calc(var(--u) * 50);
+      min-width: 38px;
+      min-height: 38px;
+      border-radius: 50%;
+      background: rgba(31, 20, 10, .80);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color .2s var(--ease);
+    }
+    .bell-btn:hover { background: rgba(48, 31, 16, .88); }
+    .bell-btn svg { width: calc(var(--u) * 21); height: calc(var(--u) * 21); }
+    .bell-dot {
+      position: absolute;
+      top: calc(var(--u) * 13);
+      right: calc(var(--u) * 14);
+      width: calc(var(--u) * 8);
+      height: calc(var(--u) * 8);
+      min-width: 7px;
+      min-height: 7px;
+      border-radius: 50%;
+      background: #ff9a3d;
+      box-shadow: 0 0 0 2px rgba(31, 20, 10, .9);
+    }
+
+    .user-pill {
+      height: calc(var(--u) * 54);
+      border-radius: calc(var(--u) * 27);
+      padding: 0 calc(var(--u) * 36) 0 calc(var(--u) * 17);
+      background: rgba(31, 20, 10, .80);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 11);
+      text-align: left;
+    }
+    .u-ava {
+      width: calc(var(--u) * 40);
+      height: calc(var(--u) * 40);
+      border-radius: 50%;
+      background: linear-gradient(160deg, #f8c574, #e9a043);
+      color: var(--ink);
+      font-size: max(12px, calc(var(--u) * 14.5));
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .u-name { font-size: max(12px, calc(var(--u) * 15.5)); font-weight: 500; line-height: 1.15; }
+    .u-role { font-size: max(11px, calc(var(--u) * 13.5)); opacity: .72; line-height: 1.15; margin-top: 1px; }
+
+    /* ==================== RIGHT RAIL (§5, §6.1) ==================== */
+    .rail {
+      position: fixed;
+      top: calc(var(--u) * 106);
+      right: calc(var(--u) * 15);
+      width: calc(var(--u) * 63);
+      padding: calc(var(--u) * 7);
+      border-radius: calc(var(--u) * 31);
+      background: rgba(31, 20, 10, .82);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+      z-index: 6;
+      transition: width .3s var(--ease);
+    }
+    .rail:hover { width: calc(var(--u) * 196); }
+    .rail-inner { position: relative; display: flex; flex-direction: column; }
+
+    .rail-pill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: calc(var(--u) * 51);
+      border-radius: calc(var(--u) * 20);
+      pointer-events: none;
+    }
+    .rail-pill.act {
+      background: var(--accent);
+      transition: transform .3s var(--ease);
+    }
+    .rail-pill.hi {
+      background: rgba(255, 232, 200, .10);
+      opacity: 0;
+      transition: transform .14s var(--ease), opacity .14s ease;
+    }
+
+    .rrow {
+      position: relative;
+      height: calc(var(--u) * 51);
+      border-radius: calc(var(--u) * 20);
+      padding-left: calc(var(--u) * 13);
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 14);
+      z-index: 1;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .rrow svg {
+      width: calc(var(--u) * 22);
+      height: calc(var(--u) * 22);
+      flex-shrink: 0;
+      transition: color .2s var(--ease);
+    }
+    .rrow.active { color: var(--ink); }
+    .rrow .rlbl {
+      font-size: max(12px, calc(var(--u) * 14.5));
+      font-weight: 500;
+      opacity: 0;
+      transform: translateX(calc(var(--u) * -6));
+      transition: opacity .2s var(--ease), transform .24s var(--ease), color .2s var(--ease);
+    }
+    .rail:hover .rrow .rlbl {
+      opacity: 1;
+      transform: translateX(0);
+      transition-delay: .12s;
+    }
+    .rbadge {
+      position: absolute;
+      left: calc(var(--u) * 29);
+      top: calc(var(--u) * 13);
+      width: calc(var(--u) * 7);
+      height: calc(var(--u) * 7);
+      border-radius: 50%;
+      background: #ff9a3d;
+      pointer-events: none;
+    }
+
+    /* ==================== LAYER CHIPS (§5) ==================== */
+    .lchips {
+      position: fixed;
+      right: calc(var(--u) * 77);
+      top: calc(var(--u) * 456);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: calc(var(--u) * 11);
+      z-index: 5;
+    }
+    .lchip {
+      height: calc(var(--u) * 37);
+      min-height: 28px;
+      padding: 0 calc(var(--u) * 17) 0 calc(var(--u) * 14);
+      border-radius: calc(var(--u) * 19);
+      background: rgba(31, 20, 10, .84);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 8);
+      font-size: max(12px, calc(var(--u) * 15));
+      font-weight: 500;
+      transition: background-color .22s var(--ease), color .22s var(--ease), border-color .22s var(--ease);
+    }
+    .lchip svg { width: calc(var(--u) * 18); height: calc(var(--u) * 18); }
+    .lchip.on {
+      background: var(--accent);
+      color: var(--ink);
+      border-color: transparent;
+    }
+
+    /* ==================== HARVEST OVERVIEW CARD (#ov, §5) ==================== */
+    #ov {
+      left: calc(var(--u) * 27);
+      top: calc(var(--u) * 86);
+      width: calc(var(--u) * 470);
+      height: calc(var(--u) * 352);
+      padding: calc(var(--u) * 12) calc(var(--u) * 16);
+    }
+    .ov-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 calc(var(--u) * 7);
+    }
+    .ov-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: calc(var(--u) * 139) calc(var(--u) * 132);
+      row-gap: calc(var(--u) * 11);
+      column-gap: calc(var(--u) * 13);
+      margin-top: calc(var(--u) * 6);
+    }
+    .tile {
+      position: relative;
+      border-radius: calc(var(--u) * 14);
+      background: var(--tile);
+      border: 1px solid rgba(255, 226, 190, .07);
+      padding: calc(var(--u) * 10) calc(var(--u) * 14);
+      overflow: hidden;
+    }
+    .t-lbl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: max(11px, calc(var(--u) * 13.5));
+      color: rgba(246, 234, 216, .78);
+    }
+    .t-val-row {
+      margin-top: calc(var(--u) * 1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .t-val {
+      font-size: max(20px, calc(var(--u) * 26));
+      font-weight: 500;
+      line-height: 1.15;
+    }
+    .t-val small {
+      font-size: max(13px, calc(var(--u) * 18));
+      font-weight: 400;
+      margin-left: calc(var(--u) * 3);
+    }
+    .pk-flip {
+      position: relative;
+      display: inline-block;
+      min-width: 2ch;
+      height: 1.15em;
+      vertical-align: top;
+    }
+    .pk-flip span { display: inline-block; }
+
+    .spark-area {
+      position: absolute;
+      left: calc(var(--u) * 14);
+      right: calc(var(--u) * 14);
+      bottom: calc(var(--u) * 10);
+      height: calc(var(--u) * 58);
+    }
+    .spark-area svg, .lolli svg, .spark-dash svg, .gauge svg { width: 100%; height: 100%; }
+
+    .max-line {
+      position: absolute;
+      left: calc(var(--u) * 14);
+      right: calc(var(--u) * 14);
+      top: calc(var(--u) * 80);
+      border-top: 1px dashed rgba(246, 234, 216, .35);
+      pointer-events: none;
+    }
+    .max-chip {
+      position: absolute;
+      left: 0;
+      top: calc(var(--u) * -9);
+      height: calc(var(--u) * 17);
+      min-height: 15px;
+      padding: 0 calc(var(--u) * 6);
+      border-radius: calc(var(--u) * 8.5);
+      background: #f6ead8;
+      color: var(--ink);
+      font-size: max(11px, calc(var(--u) * 10.5));
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+    }
+    .lolli {
+      position: absolute;
+      left: calc(var(--u) * 14);
+      right: calc(var(--u) * 14);
+      bottom: calc(var(--u) * 8);
+      height: calc(var(--u) * 46);
+    }
+    .spark-dash {
+      position: absolute;
+      left: calc(var(--u) * 14);
+      right: calc(var(--u) * 14);
+      bottom: calc(var(--u) * 10);
+      height: calc(var(--u) * 44);
+    }
+    .gauge {
+      position: absolute;
+      left: calc(var(--u) * 14);
+      right: calc(var(--u) * 14);
+      bottom: calc(var(--u) * 6);
+      height: calc(var(--u) * 86);
+    }
+    .gauge-val {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(var(--u) * 14);
+      text-align: center;
+      font-size: max(19px, calc(var(--u) * 25));
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    /* ==================== WORK ORDER CARD (#wo, §5) ==================== */
+    #wo {
+      left: calc(var(--u) * 27);
+      top: calc(var(--u) * 450);
+      width: calc(var(--u) * 470);
+      height: calc(var(--u) * 150);
+      padding: calc(var(--u) * 17) calc(var(--u) * 24);
+    }
+    .wo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: calc(var(--u) * 12);
+    }
+    .wo-id { font-size: max(11px, calc(var(--u) * 13.5)); opacity: .78; }
+    .wo-title { font-size: max(14px, calc(var(--u) * 17.5)); font-weight: 500; margin-top: calc(var(--u) * 2); }
+    .wo-right {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 9);
+      flex-shrink: 0;
+    }
+    .wo-info-btn {
+      width: calc(var(--u) * 34);
+      height: calc(var(--u) * 34);
+      min-width: 26px;
+      min-height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 232, 200, .08);
+      border: 1px solid var(--line);
+      font-size: max(11.5px, calc(var(--u) * 13));
+      font-weight: 600;
+      margin-right: calc(var(--u) * 7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wo-info-btn:hover { background: rgba(255, 232, 200, .14); }
+    .ava34 {
+      width: calc(var(--u) * 34);
+      height: calc(var(--u) * 34);
+      border-radius: 50%;
+      background: linear-gradient(160deg, #f7c06d, #d8903c);
+      color: var(--ink);
+      font-size: max(11px, calc(var(--u) * 12.5));
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .ava34 img { width: 100%; height: 100%; object-fit: cover; }
+    .wo-lead-lbl { font-size: max(11px, calc(var(--u) * 12.5)); color: var(--muted); line-height: 1.1; }
+    .wo-lead-name { font-size: max(12px, calc(var(--u) * 13.5)); font-weight: 500; line-height: 1.2; }
+
+    .wo-prog-row {
+      margin-top: calc(var(--u) * 21);
+      display: flex;
+      justify-content: space-between;
+      font-size: max(11px, calc(var(--u) * 12.5));
+      color: rgba(246, 234, 216, .88);
+    }
+    .segs {
+      margin-top: calc(var(--u) * 7);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: calc(var(--u) * 7);
+    }
+    .seg {
+      height: calc(var(--u) * 27);
+      border-radius: calc(var(--u) * 6);
+      background: rgba(255, 232, 200, .10);
+      overflow: hidden;
+    }
+    .seg-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(180deg, #f7c06d, #eba24a);
+      border-radius: inherit;
+    }
+    .seg.on .seg-fill { width: 100%; }
+
+    /* ==================== RECENT MESSAGES CARD (#msgs, §5) ==================== */
+    #msgs {
+      left: calc(var(--u) * 27);
+      top: calc(var(--u) * 612);
+      width: calc(var(--u) * 470);
+      height: calc(var(--u) * 252);
+      padding: calc(var(--u) * 17) calc(var(--u) * 24);
+      overflow: hidden;
+    }
+    .msgs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .view-all {
+      font-size: max(11.5px, calc(var(--u) * 13));
+      color: var(--muted);
+      padding: 4px 0;
+      min-height: 24px;
+    }
+    .view-all:hover { color: var(--text); }
+    .msgs-list {
+      margin-top: calc(var(--u) * 6);
+      position: relative;
+    }
+    .mrow {
+      height: calc(var(--u) * 63);
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 12);
+      border-bottom: 1px solid rgba(255, 226, 190, .08);
+    }
+    .mrow:last-child { border-bottom: 0; }
+    .ava42 {
+      width: calc(var(--u) * 42);
+      height: calc(var(--u) * 42);
+      border-radius: 50%;
+      background: linear-gradient(160deg, #f7c06d, #c8873a);
+      color: var(--ink);
+      font-size: max(12px, calc(var(--u) * 14));
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .ava42 img { width: 100%; height: 100%; object-fit: cover; }
+    .m-body { flex: 1; min-width: 0; }
+    .m-name { font-size: max(12px, calc(var(--u) * 14.5)); font-weight: 500; line-height: 1.2; }
+    .m-txt {
+      font-size: max(11.5px, calc(var(--u) * 13));
+      opacity: .80;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: calc(var(--u) * 2);
+    }
+    .m-time {
+      font-size: max(11px, calc(var(--u) * 12.5));
+      color: var(--muted);
+      align-self: flex-start;
+      margin-top: calc(var(--u) * 12);
+      white-space: nowrap;
+    }
+
+    /* ==================== VARIETALS CARD (#var, §5) ==================== */
+    #var {
+      left: calc(var(--u) * 512);
+      bottom: calc(var(--u) * 36);
+      width: calc(var(--u) * 340);
+      height: calc(var(--u) * 278);
+      padding: calc(var(--u) * 17) calc(var(--u) * 23);
+    }
+    .var-body {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 14);
+      margin-top: calc(var(--u) * 14);
+    }
+    .donut-wrap {
+      position: relative;
+      width: calc(var(--u) * 184);
+      height: calc(var(--u) * 184);
+      flex-shrink: 0;
+    }
+    .donut-wrap svg { width: 100%; height: 100%; }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .donut-num { font-size: max(18px, calc(var(--u) * 24)); font-weight: 500; line-height: 1.05; }
+    .donut-lbl { font-size: max(11px, calc(var(--u) * 12.5)); color: var(--muted); }
+
+    .var-legend {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--u) * 13);
+      transform: translateY(calc(var(--u) * -10));
+      min-width: 0;
+    }
+    .vitem {
+      text-align: left;
+      padding: 2px 4px;
+      border-radius: 8px;
+      transition: background-color .16s var(--ease);
+    }
+    .vitem:hover { background: rgba(255, 232, 200, .08); }
+    .vitem-top {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 7);
+      font-size: max(11.5px, calc(var(--u) * 13.5));
+    }
+    .vdot {
+      width: calc(var(--u) * 8);
+      height: calc(var(--u) * 8);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .vval {
+      font-size: max(16px, calc(var(--u) * 21));
+      font-weight: 500;
+      margin-left: calc(var(--u) * 15);
+      line-height: 1.15;
+    }
+
+    /* ==================== BARREL ORDERS CARD (#bo, §5) ==================== */
+    #bo {
+      right: calc(var(--u) * 23);
+      bottom: calc(var(--u) * 36);
+      width: calc(var(--u) * 550);
+      height: calc(var(--u) * 278);
+      padding: calc(var(--u) * 17) calc(var(--u) * 22);
+    }
+    .bo-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: calc(var(--u) * 10);
+    }
+    .bo-actions {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 8);
+    }
+    .bo-dd {
+      height: calc(var(--u) * 38);
+      min-height: 28px;
+      padding: 0 calc(var(--u) * 14);
+      border-radius: calc(var(--u) * 11);
+      background: rgba(255, 232, 200, .06);
+      border: 1px solid var(--line);
+      font-size: max(11.5px, calc(var(--u) * 13.5));
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 6);
+      white-space: nowrap;
+    }
+    .bo-dd:hover { background: rgba(255, 232, 200, .12); }
+
+    .bo-chart {
+      position: absolute;
+      left: calc(var(--u) * 22);
+      right: calc(var(--u) * 22);
+      top: calc(var(--u) * 82);
+      bottom: calc(var(--u) * 16);
+      display: grid;
+      grid-template-columns: calc(var(--u) * 42) 1fr;
+      grid-template-rows: 1fr calc(var(--u) * 22);
+    }
+    .bo-y {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: max(11px, calc(var(--u) * 11.5));
+      color: rgba(246, 234, 216, .78);
+      padding-bottom: 2px;
+    }
+    .bo-plot {
+      grid-column: 2;
+      grid-row: 1;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: calc(var(--u) * 11);
+      padding: 0 calc(var(--u) * 6);
+      align-items: end;
+    }
+    .bcol {
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+    }
+    .bar {
+      position: relative;
+      width: 100%;
+      border-radius: calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 2);
+      background: linear-gradient(180deg, rgba(214, 160, 92, .95), rgba(150, 100, 48, .75));
+      transform-origin: 50% 100%;
+      transition: filter .2s var(--ease);
+    }
+    .bcol.on .bar {
+      background: linear-gradient(180deg, #ffd089, #f0a545);
+      box-shadow: 0 0 calc(var(--u) * 16) rgba(242, 178, 92, .35);
+    }
+    .bar-dot {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: calc(var(--u) * 9);
+      height: calc(var(--u) * 9);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 calc(var(--u) * 2) rgba(242, 178, 92, .6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .bcol.on .bar-dot { opacity: 1; }
+
+    .bo-tip {
+      position: absolute;
+      height: calc(var(--u) * 28);
+      padding: 0 calc(var(--u) * 11);
+      border-radius: calc(var(--u) * 14);
+      background: rgba(58, 38, 18, .95);
+      border: 1px solid rgba(242, 178, 92, .35);
+      font-size: max(11px, calc(var(--u) * 13));
+      font-weight: 500;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      transform: translate(-28%, calc(var(--u) * -14));
+      pointer-events: none;
+      opacity: 0;
+      transition: left .25s var(--ease), bottom .25s var(--ease), opacity .22s ease;
+      z-index: 3;
+    }
+    .bo-tip.show { opacity: 1; }
+
+    .bo-x {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: calc(var(--u) * 11);
+      padding: calc(var(--u) * 5) calc(var(--u) * 6) 0;
+      font-size: max(11px, calc(var(--u) * 12));
+      color: rgba(246, 234, 216, .80);
+      text-align: center;
+    }
+
+    /* ==================== DETAIL CARD (#det, §5) ==================== */
+    .det {
+      position: absolute;
+      left: calc(var(--u) * 100);
+      top: calc(var(--u) * -300);
+      width: calc(var(--u) * 262);
+      padding: calc(var(--u) * 9);
+      border-radius: calc(var(--u) * 18);
+      background: rgba(31, 20, 10, .86);
+      border: 1px solid var(--line2);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 calc(var(--u) * 22) calc(var(--u) * 50) rgba(10, 5, 0, .45);
+      z-index: 5;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(calc(var(--u) * 8)) scale(.96);
+      transform-origin: 0% 70%;
+      filter: blur(6px);
+      transition: opacity .17s linear, transform .2s var(--ease), filter .17s linear, visibility 0s linear .2s;
+    }
+    .det.open {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      filter: blur(0);
+      transition: opacity .17s linear, transform .2s var(--ease), filter .17s linear, visibility 0s;
+    }
+    .det.det-down {
+      top: calc(var(--u) * 18);
+      transform-origin: 0% 10%;
+    }
+    .det.det-left {
+      left: auto;
+      right: calc(var(--u) * 100);
+      transform-origin: 100% 10%;
+    }
+    .det-photo {
+      position: relative;
+      height: calc(var(--u) * 128);
+      border-radius: calc(var(--u) * 11);
+      background: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261215_193032_0061a8e8-709f-4cb7-adb5-e2c39e86c9cd.png&w=640&q=85") 50% 40% / cover no-repeat;
+      overflow: hidden;
+    }
+    .det-chip {
+      position: absolute;
+      left: calc(var(--u) * 8);
+      top: calc(var(--u) * 8);
+      height: calc(var(--u) * 22);
+      min-height: 20px;
+      padding: 0 calc(var(--u) * 9);
+      border-radius: 99px;
+      background: rgba(24, 15, 7, .82);
+      backdrop-filter: blur(8px);
+      font-size: max(11px, calc(var(--u) * 11.5));
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 6);
+    }
+    .det-cdot {
+      width: calc(var(--u) * 6);
+      height: calc(var(--u) * 6);
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .det-body { padding: calc(var(--u) * 11) calc(var(--u) * 7) calc(var(--u) * 4); }
+    .det-ttl { font-size: max(13px, calc(var(--u) * 15.5)); font-weight: 500; }
+    .det-sub { font-size: max(11px, calc(var(--u) * 11.5)); color: var(--muted); margin-top: calc(var(--u) * 2); }
+    .det-brix-row {
+      display: flex;
+      align-items: baseline;
+      gap: calc(var(--u) * 8);
+      margin-top: calc(var(--u) * 8);
+    }
+    .det-brix { font-size: max(18px, calc(var(--u) * 22)); font-weight: 500; }
+    .det-targ { font-size: max(11px, calc(var(--u) * 11)); color: var(--accent); font-weight: 500; }
+    .det-stats {
+      margin-top: calc(var(--u) * 8);
+      display: flex;
+      justify-content: space-between;
+      font-size: max(11px, calc(var(--u) * 11));
+      color: rgba(246, 234, 216, .70);
+      gap: 6px;
+    }
+
+    .go {
+      position: relative;
+      margin-top: calc(var(--u) * 10);
+      width: 100%;
+      height: calc(var(--u) * 38);
+      min-height: 34px;
+      border-radius: calc(var(--u) * 11);
+      background: var(--accent);
+      color: var(--ink);
+      font-size: max(12px, calc(var(--u) * 13.5));
+      font-weight: 600;
+      overflow: hidden;
+      transition: background-color .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease);
+    }
+    .go.pressing { background: #d8963f; }
+    .go.done {
+      background: rgba(31, 20, 10, .6);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      color: var(--text);
+      cursor: default;
+    }
+    .go-lbl {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--u) * 7);
+      transition: opacity .2s ease, transform .2s var(--ease);
+    }
+    .go-lbl svg { width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
+    .go-b { opacity: 0; transform: translateY(40%); }
+    .go-b svg { color: var(--accent); }
+    .go.done .go-a { opacity: 0; transform: translateY(-40%); }
+    .go.done .go-b { opacity: 1; transform: translateY(0); }
+
+    /* ==================== OPERATIONS INSPECTOR & ALERTS OVERLAY ==================== */
+    .inspector {
+      position: fixed;
+      left: calc(50% + var(--u) * 85);
+      top: calc(var(--u) * 86);
+      transform: translate(-50%, calc(var(--u) * 10)) scale(.97);
+      width: min(calc(var(--u) * 530), calc(100vw - 40px));
+      max-height: calc(100vh - var(--u) * 400);
+      background: rgba(28, 17, 8, .92);
+      border: 1px solid var(--line2);
+      border-radius: calc(var(--u) * 20);
+      backdrop-filter: blur(20px) saturate(1.2);
+      -webkit-backdrop-filter: blur(20px) saturate(1.2);
+      box-shadow: 0 calc(var(--u) * 24) calc(var(--u) * 54) rgba(8, 4, 0, .58);
+      padding: calc(var(--u) * 18) calc(var(--u) * 20);
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--u) * 12);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .2s linear, transform .24s var(--ease), visibility 0s linear .24s;
+    }
+    .inspector.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+      transition: opacity .2s linear, transform .24s var(--ease), visibility 0s;
+    }
+    .insp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .insp-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--u) * 10);
+      padding-right: 2px;
+    }
+    .insp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(var(--u) * 10);
+    }
+    .icard {
+      background: rgba(255, 232, 200, .05);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--u) * 14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      transition: border-color .2s ease, transform .2s var(--ease);
+    }
+    .icard:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .icard img {
+      width: 100%;
+      height: calc(var(--u) * 96);
+      object-fit: cover;
+      display: block;
+    }
+    .icard-b { padding: calc(var(--u) * 10); }
+    .icard-t { font-size: max(12px, calc(var(--u) * 13.5)); font-weight: 500; }
+    .icard-s { font-size: max(11px, calc(var(--u) * 11.5)); color: var(--muted); margin-top: 2px; }
+    .icard-m { font-size: max(11px, calc(var(--u) * 11.5)); color: var(--accent); margin-top: 6px; font-weight: 500; }
+
+    .insp-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: calc(var(--u) * 14);
+      align-items: center;
+      background: rgba(255, 232, 200, .04);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--u) * 15);
+      padding: calc(var(--u) * 12);
+    }
+    .insp-hero img {
+      width: 100%;
+      height: calc(var(--u) * 148);
+      object-fit: cover;
+      border-radius: calc(var(--u) * 11);
+    }
+    .insp-compose {
+      display: flex;
+      gap: 8px;
+    }
+    .insp-compose input {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--line2);
+      background: rgba(255, 232, 200, .06);
+      color: var(--text);
+      padding: 0 12px;
+      font: inherit;
+      font-size: 13px;
+    }
+    .insp-send {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .alerts-pop {
+      position: fixed;
+      top: calc(var(--u) * 76);
+      right: calc(var(--u) * 23);
+      width: min(calc(var(--u) * 310), calc(100vw - 24px));
+      background: rgba(31, 20, 10, .94);
+      border: 1px solid var(--line2);
+      border-radius: calc(var(--u) * 16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 calc(var(--u) * 18) calc(var(--u) * 40) rgba(8, 4, 0, .55);
+      padding: calc(var(--u) * 12);
+      z-index: 16;
+      display: none;
+      flex-direction: column;
+      gap: calc(var(--u) * 8);
+    }
+    .alerts-pop.open { display: flex; }
+    .al-item {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 10);
+      padding: calc(var(--u) * 8);
+      border-radius: calc(var(--u) * 11);
+      background: rgba(255, 232, 200, .05);
+      font-size: max(11.5px, calc(var(--u) * 12.5));
+    }
+    .al-item img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* ==================== TABLET & MOBILE (§8) ==================== */
+    @media (max-width: 820px), (max-aspect-ratio: 4/5) {
+      :root {
+        --u: calc(min(100vw, 520px) / 430);
+      }
+
+      html, body {
+        overflow: auto;
+        height: auto;
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 0 12px 24px;
+        height: auto;
+      }
+
+      .map {
+        position: relative;
+        inset: auto;
+        height: min(58svh, 520px);
+        margin: 0 -12px;
+        border-radius: 0 0 22px 22px;
+        flex-shrink: 0;
+      }
+      .world { transform: translate(-56%, -50%); }
+
+      .brand-grp {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        gap: 0;
+      }
+      .logo-sq { width: 34px; height: 34px; border-radius: 9px; }
+      .logo-sq svg { width: 22px; height: 22px; }
+      .wordmark { font-size: 26px; }
+      .search-wrap { display: none; }
+
+      .user-grp {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        gap: 10px;
+      }
+      .bell-btn { width: 44px; height: 44px; }
+      .bell-dot { top: 11px; right: 11px; }
+      .user-pill { height: 44px; padding: 2px; border-radius: 50%; }
+      .u-ava { width: 38px; height: 38px; }
+      .u-meta { display: none; }
+
+      .rail {
+        position: absolute;
+        top: auto;
+        right: auto;
+        left: 50%;
+        bottom: 14px;
+        transform: translateX(-50%);
+        width: auto;
+        padding: 5px;
+        border-radius: 26px;
+      }
+      .rail:hover { width: auto; }
+      .rail-inner { flex-direction: row; }
+      .rail-pill {
+        width: 46px;
+        height: 46px;
+        right: auto;
+        border-radius: 18px;
+      }
+      .rrow {
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        justify-content: center;
+      }
+      .rrow .rlbl { display: none; }
+      .rbadge { left: 26px; top: 10px; }
+
+      .lchips {
+        position: absolute;
+        right: auto;
+        top: auto;
+        left: 12px;
+        bottom: 74px;
+        flex-direction: row;
+        gap: 8px;
+      }
+      .lchip { height: 32px; padding: 0 12px; font-size: 12.5px; }
+
+      .mk-pill {
+        height: 28px;
+        min-height: 24px;
+        padding: 0 10px;
+        font-size: 12px;
+      }
+
+      .det {
+        left: 50%;
+        top: auto;
+        bottom: 72px;
+        width: min(300px, 86vw);
+        transform: translate(-50%, 8px) scale(.96);
+        transform-origin: 50% 100%;
+        z-index: 15;
+      }
+      .det.open { transform: translate(-50%, 0) scale(1); }
+
+      .card {
+        position: relative;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        border-radius: 18px;
+      }
+
+      #ov   { order: 1; padding: 14px !important; }
+      #wo   { order: 2; padding: 14px 16px !important; }
+      #var  { order: 3; padding: 14px 16px !important; }
+      #bo   { order: 4; padding: 14px 16px !important; }
+      #msgs { order: 5; padding: 14px 16px !important; height: auto !important; }
+
+      .ov-grid {
+        grid-template-rows: 138px 134px;
+        gap: 10px;
+      }
+      .max-line { top: 80px; }
+      .lolli { height: 42px; }
+      .gauge { height: 78px; }
+      .chip { transform: scale(.92); transform-origin: right center; }
+
+      .wo-top { flex-wrap: wrap; }
+      .wo-prog-row { margin-top: 14px; }
+
+      .bo-actions .ibtn { display: none; }
+      .bo-chart {
+        position: relative;
+        left: auto;
+        right: auto;
+        top: auto;
+        bottom: auto;
+        height: 210px;
+        margin-top: 14px;
+        grid-template-columns: 34px 1fr;
+        grid-template-rows: 1fr 22px;
+      }
+      .bo-plot, .bo-x { gap: 5px; padding: 0 2px; }
+
+      .inspector {
+        left: 50%;
+        top: 64px;
+        width: calc(100vw - 24px);
+        max-height: calc(100svh - 90px);
+      }
+      .insp-grid { grid-template-columns: 1fr; }
+      .insp-hero { grid-template-columns: 1fr; }
+      .alerts-pop { top: 64px; right: 12px; }
+    }
+
+    @media (max-width: 820px) and (min-width: 600px), (max-aspect-ratio: 4/5) and (min-width: 600px) {
+      .app {
+        padding-left: max(24px, calc(50vw - 300px));
+        padding-right: max(24px, calc(50vw - 300px));
+      }
+      .map {
+        margin-left: calc(-1 * max(24px, calc(50vw - 300px)));
+        margin-right: calc(-1 * max(24px, calc(50vw - 300px)));
+      }
+    }
+
+    @media (max-width: 480px) {
+      #b05 { display: none; }
+    }
+
+    /* ==================== REDUCED MOTION (§9) ==================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      html.intro .rv,
+      html.intro .plate {
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ==================== MAP & WORLD ==================== -->
+    <div class="map" id="map">
+      <div class="world" id="world">
+        <img class="plate" id="plate"
+             src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261215_193030_acc336de-971a-4416-9e71-7f43ff8464d0.png&w=2688&q=85"
+             srcset="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261215_193030_acc336de-971a-4416-9e71-7f43ff8464d0.png&w=1600&q=85 1600w, https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261215_193030_acc336de-971a-4416-9e71-7f43ff8464d0.png&w=2688&q=85 2688w"
+             sizes="100vw"
+             alt="Aerial view of autumn vineyard rows">
+
+        <video class="bgv" id="bgA" muted playsinline preload="auto" aria-hidden="true">
+          <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261215_200123_60fe23dd-2f33-4ebb-acfe-a6087ac7ea52.mp4" type="video/mp4">
+        </video>
+        <video class="bgv" id="bgB" muted playsinline preload="auto" aria-hidden="true">
+          <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261215_200123_60fe23dd-2f33-4ebb-acfe-a6087ac7ea52.mp4" type="video/mp4">
+        </video>
+
+        <svg class="field-svg" id="fieldSvg" viewBox="0 0 2575 1456" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <filter id="rblur"><feGaussianBlur stdDeviation="40"/></filter>
+          </defs>
+          <ellipse class="ripe" cx="640" cy="330" rx="260" ry="120" filter="url(#rblur)"/>
+          <ellipse class="ripe" cx="1900" cy="1130" rx="280" ry="110" filter="url(#rblur)"/>
+          <ellipse class="canopy-wash" cx="1450" cy="680" rx="540" ry="280" filter="url(#rblur)"/>
+          <path class="field-fill" id="fieldFill" d=""/>
+          <path class="field-line" id="fieldLine" pathLength="1" d=""/>
+        </svg>
+
+        <div class="vignette"></div>
+
+        <!-- Map Markers -->
+        <div class="mk rv" id="b03" style="left:46.4%;top:26.4%">
+          <span class="mk-dot"></span>
+          <span class="mk-stem"></span>
+          <button class="mk-pill" type="button" data-block="03" aria-expanded="false">
+            <span class="mk-pdot"></span>
+            <span>Block 03<span class="mk-stat"> · Ripening</span></span>
+            <span class="mk-brix">22.4 Bx</span>
+          </button>
+        </div>
+
+        <div class="mk rv" id="b05" style="left:78.3%;top:26.7%">
+          <span class="mk-dot"></span>
+          <span class="mk-stem"></span>
+          <button class="mk-pill" type="button" data-block="05" aria-expanded="false">
+            <span class="mk-pdot"></span>
+            <span>Block 05<span class="mk-stat"> · Ripening</span></span>
+            <span class="mk-brix">21.8 Bx</span>
+          </button>
+        </div>
+
+        <div class="mk ready rv" id="b07" style="left:63.3%;top:48.1%">
+          <span class="mk-dot"></span>
+          <span class="mk-stem"></span>
+          <button class="mk-pill" id="b07Btn" type="button" data-block="07" aria-expanded="false" aria-controls="det">
+            <span class="mk-pdot"></span>
+            <span>Block 07<span class="mk-stat"> · Ready</span></span>
+            <span class="mk-brix">24.1 Bx</span>
+          </button>
+
+          <div class="det" id="det" role="dialog" aria-label="Block details">
+            <div class="det-photo" id="detPhoto">
+              <span class="det-chip"><span class="det-cdot"></span><span id="detBadge">Ready to pick</span></span>
+            </div>
+            <div class="det-body">
+              <div class="det-ttl" id="detTitle">Block 07 · Pinot noir</div>
+              <div class="det-sub" id="detSub">6.2 ha · 14,200 vines · Planted 2009</div>
+              <div class="det-brix-row">
+                <span class="det-brix" id="detBrix">24.1 Brix</span>
+                <span class="det-targ" id="detTarg">↑ at pick target</span>
+              </div>
+              <div class="det-stats" id="detStats">
+                <span>Grade A 88%</span>
+                <span>Rain 0 mm</span>
+                <span>3.1 t to pick</span>
+              </div>
+              <button class="go" id="goBtn" type="button">
+                <span class="go-lbl go-a">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 7.6V4.2M12.4 5c1.4-1.8 3.5-2.2 5.4-1.2-1.3 1.7-3.4 2.2-5.4 1.2Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="7.6" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="16.4" cy="11" r="2"/>
+                    <circle cx="9.8" cy="14.8" r="2"/><circle cx="14.2" cy="14.8" r="2"/><circle cx="12" cy="18.5" r="2"/>
+                  </svg>
+                  <span id="goLabelA">Start picking</span>
+                </span>
+                <span class="go-lbl go-b">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 13l4 4L19 7"/>
+                  </svg>
+                  <span id="goLabelB">Crew 3 picking now</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Bar (inside map on mobile, fixed on desktop) -->
+      <div class="brand-grp rv" id="brandGrp">
+        <a class="brand" href="#app" aria-label="Vintra home">
+          <span class="logo-sq">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <line x1="12" y1="7.6" x2="12" y2="4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M12.4 5c1.4-1.8 3.5-2.2 5.4-1.2-1.3 1.7-3.4 2.2-5.4 1.2Z"/>
+              <circle cx="7.6" cy="10" r="2.15"/>
+              <circle cx="12" cy="10" r="2.15"/>
+              <circle cx="16.4" cy="10" r="2.15"/>
+              <circle cx="9.8" cy="14" r="2.15"/>
+              <circle cx="14.2" cy="14" r="2.15"/>
+              <circle cx="12" cy="18" r="2.15"/>
+            </svg>
+          </span>
+          <span class="wordmark">Vintra</span>
+        </a>
+
+        <div class="search-wrap">
+          <div class="search-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5"/>
+              <line x1="15.5" y1="15.5" x2="20.5" y2="20.5"/>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search blocks, varietals, crews..." autocomplete="off" aria-label="Search blocks, varietals, crews">
+          </div>
+          <div class="search-drop" id="searchDrop" role="listbox" aria-label="Search results"></div>
+        </div>
+      </div>
+
+      <div class="user-grp rv" id="userGrp">
+        <button class="bell-btn" id="bellBtn" type="button" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="bell-dot" id="bellDot"></span>
+        </button>
+
+        <button class="user-pill" id="userPill" type="button" aria-label="Lena M. Vineyard manager">
+          <span class="u-ava">LM</span>
+          <span class="u-meta">
+            <span class="u-name" style="display:block">Lena M.</span>
+            <span class="u-role" style="display:block">Vineyard manager</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Right Icon Rail -->
+      <nav class="rail rv" id="rail" aria-label="Dashboard navigation">
+        <div class="rail-inner" id="railInner">
+          <div class="rail-pill act" id="railAct"></div>
+          <div class="rail-pill hi" id="railHi"></div>
+
+          <button class="rrow active" type="button" data-nav="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/>
+              <rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>
+            </svg>
+            <span class="rlbl">Overview</span>
+          </button>
+
+          <button class="rrow" type="button" data-nav="blocks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6.5L9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/>
+              <path d="M9 4v13.5M15 6.5V20"/>
+            </svg>
+            <span class="rlbl">Blocks</span>
+          </button>
+
+          <button class="rrow" type="button" data-nav="harvest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="rbadge"></span>
+            <span class="rlbl">Harvest</span>
+          </button>
+
+          <button class="rrow" type="button" data-nav="crews">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/>
+              <circle cx="16.5" cy="9.5" r="2.3"/><path d="M16.5 14.8c2 0 3.7 1.1 4.2 3.4"/>
+            </svg>
+            <span class="rlbl">Crews</span>
+          </button>
+
+          <button class="rrow" type="button" data-nav="messages">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8A2.5 2.5 0 0 1 17.5 17H9l-5 3.5z"/>
+            </svg>
+            <span class="rlbl">Messages</span>
+          </button>
+
+          <button class="rrow" type="button" data-nav="orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <line x1="6" y1="19" x2="6" y2="12"/><line x1="10" y1="19" x2="10" y2="7"/>
+              <line x1="14" y1="19" x2="14" y2="10"/><line x1="18" y1="19" x2="18" y2="5"/>
+            </svg>
+            <span class="rlbl">Orders</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Layer Chips -->
+      <div class="lchips rv" id="lchips">
+        <button class="lchip" type="button" data-layer="brix">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l8 4.5-8 4.5-8-4.5z"/>
+            <path d="M4 13.5l8 4.5 8-4.5"/>
+          </svg>
+          <span>Brix</span>
+        </button>
+        <button class="lchip" type="button" data-layer="canopy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l8 4.5-8 4.5-8-4.5z"/>
+            <path d="M4 13.5l8 4.5 8-4.5"/>
+          </svg>
+          <span>Canopy</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== FLOATING GLASS CARDS ==================== -->
+
+    <!-- Harvest Overview Card (#ov) -->
+    <section class="card rv" id="ov" aria-label="Harvest Overview">
+      <div class="ov-head">
+        <h2 class="ttl">Harvest Overview</h2>
+        <button class="ibtn" id="ovExpand" type="button" aria-label="Expand harvest briefing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ov-grid">
+        <!-- Tile 1: Tonnes picked -->
+        <div class="tile">
+          <div class="t-lbl-row"><span>Tonnes picked</span><span class="info" title="Total seasonal intake">i</span></div>
+          <div class="t-val-row">
+            <div class="t-val"><span id="tonnesVal">48.6</span><small>t</small></div>
+            <span class="chip" id="tonnesChip">On track</span>
+          </div>
+          <div class="spark-area">
+            <svg viewBox="0 0 182 58" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="tGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e8a54e" stop-opacity=".9"/>
+                  <stop offset="100%" stop-color="#8a5a24" stop-opacity=".35"/>
+                </linearGradient>
+                <clipPath id="tClip"><rect id="tClipRect" x="0" y="0" width="150" height="58"/></clipPath>
+              </defs>
+              <g clip-path="url(#tClip)">
+                <path d="M0 50 C10 47 16 44 24 44 C32 44 36 40 44 37 C52 34 56 38 64 35 C72 32 76 27 86 25 C96 23 100 27 108 24 C116 21 122 16 132 13 C142 10 150 14 160 8 L182 2 L182 58 L0 58 Z" fill="url(#tGrad)"/>
+                <path d="M0 50 C10 47 16 44 24 44 C32 44 36 40 44 37 C52 34 56 38 64 35 C72 32 76 27 86 25 C96 23 100 27 108 24 C116 21 122 16 132 13 C142 10 150 14 160 8 L182 2" fill="none" stroke="#f6c47a" stroke-width="1.6"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Tile 2: Pickers out -->
+        <div class="tile">
+          <div class="t-lbl-row"><span>Pickers out</span><span class="info" title="Active field crew members">i</span></div>
+          <div class="t-val-row">
+            <div class="t-val"><span class="pk-flip" id="pickersFlip"><span id="pickersVal">14</span></span></div>
+            <span class="chip" id="pickersChip">Active</span>
+          </div>
+          <div class="max-line"><span class="max-chip">Max 20</span></div>
+          <div class="lolli">
+            <svg id="lolliSvg" viewBox="0 0 182 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+        </div>
+
+        <!-- Tile 3: Picked today -->
+        <div class="tile">
+          <div class="t-lbl-row"><span>Picked today</span><span class="info" title="Current shift intake">i</span></div>
+          <div class="t-val-row">
+            <div class="t-val"><span id="todayVal">3,920</span><small>kg</small></div>
+            <span class="chip" id="todayChip">Rising</span>
+          </div>
+          <div class="spark-dash">
+            <svg viewBox="0 0 182 44" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="dGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e8a54e" stop-opacity=".75"/>
+                  <stop offset="100%" stop-color="#8a5a24" stop-opacity=".2"/>
+                </linearGradient>
+                <clipPath id="dClip"><rect id="dClipRect" x="0" y="0" width="160" height="44"/></clipPath>
+              </defs>
+              <g clip-path="url(#dClip)">
+                <path d="M0 40 L22 36 L44 33 L66 30 L88 27 L110 24 L132 20 L154 15 L176 8 L176 44 L0 44 Z" fill="url(#dGrad)"/>
+                <path d="M0 40 L22 36 L44 33 L66 30 L88 27 L110 24 L132 20 L154 15 L176 8" fill="none" stroke="#f6c47a" stroke-width="1.4" stroke-dasharray="3 3"/>
+                <circle cx="0" cy="40" r="2.6" fill="#f6c47a"/>
+                <circle cx="44" cy="33" r="2.6" fill="#f6c47a"/>
+                <circle cx="88" cy="27" r="2.6" fill="#f6c47a"/>
+                <circle cx="132" cy="20" r="2.6" fill="#f6c47a"/>
+                <circle cx="154" cy="15" r="2.6" fill="#f6c47a"/>
+                <circle cx="176" cy="8" r="2.8" fill="#f6c47a"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Tile 4: Grade A fruit -->
+        <div class="tile">
+          <div class="t-lbl-row"><span>Grade A fruit</span><span class="info" title="Sorted clean cluster yield">i</span></div>
+          <div class="gauge">
+            <svg id="gaugeSvg" viewBox="0 0 182 86" aria-hidden="true"></svg>
+            <div class="gauge-val" id="gradeVal">88%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Work Order Card (#wo) -->
+    <section class="card rv" id="wo" aria-label="Active Work Order">
+      <div class="wo-top">
+        <div>
+          <div class="wo-id">Work order WO-0837</div>
+          <div class="wo-title">Block 07 · Picking · Crew 3</div>
+        </div>
+        <div class="wo-right">
+          <button class="wo-info-btn" id="woInfoBtn" type="button" aria-label="Work order crew details">i</button>
+          <span class="ava34"><img src="images/crew-01-theo.webp" alt="Theo B."></span>
+          <div>
+            <div class="wo-lead-lbl">Field lead</div>
+            <div class="wo-lead-name">Theo B.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wo-prog-row">
+        <span id="woProgTxt">Progress 25%</span>
+        <span id="woStepTxt">1 of 4</span>
+      </div>
+      <div class="segs" id="woSegs">
+        <div class="seg on"><div class="seg-fill" style="width:100%"></div></div>
+        <div class="seg"><div class="seg-fill"></div></div>
+        <div class="seg"><div class="seg-fill"></div></div>
+        <div class="seg"><div class="seg-fill"></div></div>
+      </div>
+    </section>
+
+    <!-- Recent Messages Card (#msgs) -->
+    <section class="card rv" id="msgs" aria-label="Recent Messages">
+      <div class="msgs-head">
+        <h2 class="ttl">Recent Messages</h2>
+        <button class="view-all" id="viewAllMsgs" type="button">View all</button>
+      </div>
+      <div class="msgs-list" id="msgsList">
+        <div class="mrow">
+          <span class="ava42"><img src="images/crew-01-theo.webp" alt="Theo B."></span>
+          <div class="m-body">
+            <div class="m-name">Theo B.</div>
+            <div class="m-txt">Block 07 ready for picking at first light.</div>
+          </div>
+          <span class="m-time">16m ago</span>
+        </div>
+        <div class="mrow">
+          <span class="ava42"><img src="images/crew-02-ruby.webp" alt="Ruby M."></span>
+          <div class="m-body">
+            <div class="m-name">Ruby M.</div>
+            <div class="m-txt">Crew 2 finishing Block 05, moving next.</div>
+          </div>
+          <span class="m-time">42m ago</span>
+        </div>
+        <div class="mrow">
+          <span class="ava42"><img src="images/crew-03-carter.webp" alt="Carter J."></span>
+          <div class="m-body">
+            <div class="m-name">Carter J.</div>
+            <div class="m-txt">Brix at 24.1 on Block 03. Looking good.</div>
+          </div>
+          <span class="m-time">1h ago</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Varietals Card (#var) -->
+    <section class="card rv" id="var" aria-label="Varietals">
+      <h2 class="ttl">Varietals</h2>
+      <div class="sub">Planted area by varietal</div>
+      <div class="var-body">
+        <div class="donut-wrap">
+          <svg id="donutSvg" viewBox="0 0 184 184" aria-hidden="true"></svg>
+          <div class="donut-center">
+            <div class="donut-num" id="hectaresVal">126</div>
+            <div class="donut-lbl">hectares</div>
+          </div>
+        </div>
+        <div class="var-legend">
+          <button class="vitem" type="button" data-var="pinot">
+            <div class="vitem-top"><span class="vdot" style="background:#f2b25c"></span><span>Pinot noir</span></div>
+            <div class="vval">46%</div>
+          </button>
+          <button class="vitem" type="button" data-var="chardonnay">
+            <div class="vitem-top"><span class="vdot" style="background:#e9a043"></span><span>Chardonnay</span></div>
+            <div class="vval">34%</div>
+          </button>
+          <button class="vitem" type="button" data-var="riesling">
+            <div class="vitem-top"><span class="vdot" style="background:#f6ead8"></span><span>Riesling</span></div>
+            <div class="vval">20%</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barrel Orders Card (#bo) -->
+    <section class="card rv" id="bo" aria-label="Barrel Orders">
+      <div class="bo-head">
+        <div>
+          <h2 class="ttl">Barrel Orders</h2>
+          <div class="sub">Cases ordered per month, next 12</div>
+        </div>
+        <div class="bo-actions">
+          <button class="bo-dd" id="boRangeBtn" type="button">
+            <span>Next 12 mo</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+          <button class="ibtn" id="boFilterBtn" type="button" aria-label="Filter barrel orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="currentColor"/>
+              <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/>
+              <line x1="4" y1="17" x2="20" y2="17"/><circle cx="11" cy="17" r="2" fill="currentColor"/>
+            </svg>
+          </button>
+          <button class="ibtn" id="boInfoBtn" type="button" aria-label="Cellar barrel details">
+            <span style="font-size:13px;font-weight:600">i</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bo-chart">
+        <div class="bo-y">
+          <span>4.0k</span><span>3.5k</span><span>3.0k</span><span>2.5k</span><span>2.0k</span><span>1.5k</span><span>1.0k</span><span>0.5k</span><span>0</span>
+        </div>
+        <div class="bo-plot" id="boPlot">
+          <div class="bo-tip" id="boTip">Oct · 3.1k cases</div>
+        </div>
+        <div class="bo-x" id="boX"></div>
+      </div>
+    </section>
+
+    <!-- Synchronized Operations Inspector Overlay -->
+    <aside class="inspector" id="inspector" role="dialog" aria-label="Operations Inspector" aria-hidden="true">
+      <div class="insp-head">
+        <div>
+          <h2 class="ttl" id="inspTitle">Vineyard Blocks</h2>
+          <div class="sub" id="inspSub">Synchronized field telemetry &amp; imagery</div>
+        </div>
+        <button class="ibtn" id="inspClose" type="button" aria-label="Close inspector">✕</button>
+      </div>
+      <div class="insp-body" id="inspBody"></div>
+    </aside>
+
+    <!-- Bell Alerts Popover -->
+    <div class="alerts-pop" id="alertsPop" role="region" aria-label="Live vineyard alerts"></div>
+
+  </div>
+
+  <script>
+    (() => {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const smallMQ = window.matchMedia("(max-width: 820px), (max-aspect-ratio: 4/5)");
+      const EASE = "cubic-bezier(.22,1,.36,1)";
+
+      // ---------- Catmull-Rom Closed Cubic Bézier Path (§5) ----------
+      const FIELD_PTS = [
+        [1180,765],[1270,685],[1420,635],[1570,605],[1720,580],[1870,542],[1970,525],
+        [2070,540],[2140,575],[2145,610],[2100,660],[2020,720],[1920,765],[1820,795],
+        [1720,820],[1620,855],[1540,895],[1490,910],[1420,890],[1320,840],[1230,800]
+      ];
+      function catmullClosed(pts) {
+        const n = pts.length;
+        let d = `M ${pts[0][0]} ${pts[0][1]}`;
+        for (let i = 0; i < n; i++) {
+          const p0 = pts[(i - 1 + n) % n];
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % n];
+          const p3 = pts[(i + 2) % n];
+          const c1x = (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1);
+          const c1y = (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1);
+          const c2x = (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1);
+          const c2y = (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1);
+          d += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p2[0]} ${p2[1]}`;
+        }
+        return d + " Z";
+      }
+      const fieldPath = catmullClosed(FIELD_PTS);
+      const fieldFill = document.getElementById("fieldFill");
+      const fieldLine = document.getElementById("fieldLine");
+      fieldFill.setAttribute("d", fieldPath);
+      fieldLine.setAttribute("d", fieldPath);
+
+      // ---------- Lollipop Chart (11 sticks, §5) ----------
+      const lolliHeights = [.25, .34, .42, .50, .56, .63, .70, .78, .86, .95, 1];
+      const lolliSvg = document.getElementById("lolliSvg");
+      const lolliSticks = [];
+      lolliHeights.forEach((h, i) => {
+        const x = 6 + i * 17;
+        const y = 46 - h * 40;
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.style.transformOrigin = `${x}px 46px`;
+        if (i === 10) g.style.opacity = "0";
+        const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        ln.setAttribute("x1", x); ln.setAttribute("y1", 46);
+        ln.setAttribute("x2", x); ln.setAttribute("y2", y.toFixed(1));
+        ln.setAttribute("stroke", "rgba(246,234,216,.55)");
+        ln.setAttribute("stroke-width", "1.4");
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", x); c.setAttribute("cy", y.toFixed(1)); c.setAttribute("r", "3.2");
+        c.setAttribute("fill", "#f6c47a");
+        g.append(ln, c);
+        lolliSvg.appendChild(g);
+        lolliSticks.push(g);
+      });
+
+      // ---------- Semicircle Tick Gauge (34 radial ticks, §5) ----------
+      const gaugeSvg = document.getElementById("gaugeSvg");
+      const gaugeTicks = [];
+      for (let i = 0; i < 34; i++) {
+        const ang = Math.PI + (i / 33) * Math.PI;
+        const x1 = 91 + 60 * Math.cos(ang);
+        const y1 = 82 + 60 * Math.sin(ang);
+        const x2 = 91 + 76 * Math.cos(ang);
+        const y2 = 82 + 76 * Math.sin(ang);
+        const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        ln.setAttribute("x1", x1.toFixed(2)); ln.setAttribute("y1", y1.toFixed(2));
+        ln.setAttribute("x2", x2.toFixed(2)); ln.setAttribute("y2", y2.toFixed(2));
+        ln.setAttribute("stroke-width", "4.2");
+        ln.setAttribute("stroke-linecap", "round");
+        ln.setAttribute("stroke", "rgba(246,234,216,.16)");
+        gaugeSvg.appendChild(ln);
+        gaugeTicks.push(ln);
+      }
+      function paintGauge(val) {
+        const onCount = Math.round((val / 100) * 34);
+        gaugeTicks.forEach((ln, i) => {
+          if (i < onCount) {
+            const hue = 30 + (i / 34) * 8;
+            const light = 52 + (i / 34) * 16;
+            ln.setAttribute("stroke", `hsl(${hue.toFixed(1)}, 78%, ${light.toFixed(1)}%)`);
+          } else {
+            ln.setAttribute("stroke", "rgba(246,234,216,.16)");
+          }
+        });
+      }
+
+      // ---------- Varietals 270° Concentric Donut (§5) ----------
+      const donutSvg = document.getElementById("donutSvg");
+      const donutRings = [
+        { r: 78, val: 92, color: "#f2b25c" },
+        { r: 60, val: 68, color: "#c98a3a" },
+        { r: 42, val: 40, color: "#f6ead8" }
+      ];
+      const donutPaths = [];
+      function arc270(cx, cy, r) {
+        const a0 = (135 * Math.PI) / 180;
+        const a1 = (405 * Math.PI) / 180;
+        const x0 = (cx + r * Math.cos(a0)).toFixed(2);
+        const y0 = (cy + r * Math.sin(a0)).toFixed(2);
+        const x1 = (cx + r * Math.cos(a1)).toFixed(2);
+        const y1 = (cy + r * Math.sin(a1)).toFixed(2);
+        return `M ${x0} ${y0} A ${r} ${r} 0 1 1 ${x1} ${y1}`;
+      }
+      donutRings.forEach((ring) => {
+        const d = arc270(92, 92, ring.r);
+        const tr = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        tr.setAttribute("d", d);
+        tr.setAttribute("fill", "none");
+        tr.setAttribute("stroke", "rgba(246,234,216,.09)");
+        tr.setAttribute("stroke-width", "13");
+        tr.setAttribute("stroke-linecap", "round");
+
+        const fg = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        fg.setAttribute("d", d);
+        fg.setAttribute("fill", "none");
+        fg.setAttribute("stroke", ring.color);
+        fg.setAttribute("stroke-width", "13");
+        fg.setAttribute("stroke-linecap", "round");
+        fg.setAttribute("pathLength", "100");
+        fg.setAttribute("stroke-dasharray", "0 100");
+
+        donutSvg.append(tr, fg);
+        donutPaths.push({ fg, target: ring.val });
+      });
+
+      // ---------- Barrel Orders Bars (§5 & §6.6) ----------
+      const MONTHS = ["Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug"];
+      const BAR_VALS = [1.9, 3.1, 2.7, 2.4, 2.1, 2.3, 2.6, 2.9, 3.0, 2.9, 2.6, 2.3];
+      const boPlot = document.getElementById("boPlot");
+      const boX = document.getElementById("boX");
+      const boTip = document.getElementById("boTip");
+      const barCols = [];
+      const barEls = [];
+      let activeBarIdx = 1; // Oct
+
+      MONTHS.forEach((m, i) => {
+        const col = document.createElement("div");
+        col.className = "bcol" + (i === 1 ? " on" : "");
+        col.dataset.i = i;
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.height = `${(BAR_VALS[i] / 4) * 100}%`;
+        const dot = document.createElement("span");
+        dot.className = "bar-dot";
+        bar.appendChild(dot);
+        col.appendChild(bar);
+        boPlot.appendChild(col);
+        barCols.push(col);
+        barEls.push(bar);
+
+        const xl = document.createElement("span");
+        xl.textContent = m;
+        boX.appendChild(xl);
+      });
+
+      function placeBoTip(i) {
+        activeBarIdx = i;
+        barCols.forEach((c, k) => c.classList.toggle("on", k === i));
+        const bar = barEls[i];
+        const col = barCols[i];
+        const plotW = boPlot.clientWidth;
+        const plotH = boPlot.clientHeight;
+        if (!plotW || !plotH) return;
+        const leftPx = col.offsetLeft + col.offsetWidth / 2;
+        const bottomPx = (BAR_VALS[i] / 4) * plotH;
+        boTip.style.left = `${leftPx}px`;
+        boTip.style.bottom = `${bottomPx}px`;
+        boTip.textContent = `${MONTHS[i]} · ${BAR_VALS[i].toFixed(1)}k cases`;
+      }
+
+      boPlot.addEventListener("pointermove", (e) => {
+        const col = e.target.closest(".bcol");
+        if (col) placeBoTip(Number(col.dataset.i));
+      });
+      boPlot.addEventListener("click", (e) => {
+        const col = e.target.closest(".bcol");
+        if (col) placeBoTip(Number(col.dataset.i));
+      });
+      boPlot.addEventListener("pointerleave", () => placeBoTip(1));
+      window.addEventListener("resize", () => placeBoTip(activeBarIdx));
+
+      // ---------- Synchronized Vineyard Data (10 Local WebPs + Block 07 Photo) ----------
+      const BLOCKS = {
+        "07": {
+          id: "07",
+          marker: document.getElementById("b07"),
+          photo: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261215_193032_0061a8e8-709f-4cb7-adb5-e2c39e86c9cd.png&w=640&q=85",
+          photoPos: "50% 40%",
+          badge: "Ready to pick",
+          title: "Block 07 · Pinot noir",
+          sub: "6.2 ha · 14,200 vines · Planted 2009",
+          brix: "24.1 Brix",
+          targ: "↑ at pick target",
+          stats: ["Grade A 88%", "Rain 0 mm", "3.1 t to pick"],
+          btnA: "Start picking",
+          btnB: "Crew 3 picking now",
+          ready: true
+        },
+        "03": {
+          id: "03",
+          marker: document.getElementById("b03"),
+          photo: "images/block-03-chardonnay.webp",
+          photoPos: "50% 50%",
+          badge: "Ripening · 22.4 Bx",
+          title: "Block 03 · Chardonnay",
+          sub: "4.8 ha · 11,400 vines · Planted 2012",
+          brix: "22.4 Brix",
+          targ: "Target 23.2 Brix",
+          stats: ["Grade A 91%", "Rain 0 mm", "Est. 48h"],
+          btnA: "Dispatch scout",
+          btnB: "Carter J. en route",
+          ready: false
+        },
+        "05": {
+          id: "05",
+          marker: document.getElementById("b05"),
+          photo: "images/block-05-riesling.webp",
+          photoPos: "50% 50%",
+          badge: "Ripening · 21.8 Bx",
+          title: "Block 05 · Riesling",
+          sub: "3.9 ha · 9,600 vines · Planted 2014",
+          brix: "21.8 Brix",
+          targ: "Target 22.5 Brix",
+          stats: ["Grade A 89%", "Rain 0 mm", "Crew 2 near"],
+          btnA: "Dispatch scout",
+          btnB: "Ruby M. assigned",
+          ready: false
+        }
+      };
+
+      let pickingStarted = false;
+      const scoutedBlocks = new Set();
+      let currentBlock = "07";
+      const det = document.getElementById("det");
+      const detPhoto = document.getElementById("detPhoto");
+      const detBadge = document.getElementById("detBadge");
+      const detTitle = document.getElementById("detTitle");
+      const detSub = document.getElementById("detSub");
+      const detBrix = document.getElementById("detBrix");
+      const detTarg = document.getElementById("detTarg");
+      const detStats = document.getElementById("detStats");
+      const goBtn = document.getElementById("goBtn");
+      const goLabelA = document.getElementById("goLabelA");
+      const goLabelB = document.getElementById("goLabelB");
+
+      function syncDetailCard(blockId) {
+        currentBlock = blockId;
+        const b = BLOCKS[blockId];
+        if (!b) return;
+        detPhoto.style.backgroundImage = `url("${b.photo}")`;
+        detPhoto.style.backgroundPosition = b.photoPos;
+        detBadge.textContent = (blockId === "07" && pickingStarted) ? "Crew 3 picking" : b.badge;
+        detTitle.textContent = b.title;
+        detSub.textContent = b.sub;
+        detBrix.textContent = b.brix;
+        detTarg.textContent = b.targ;
+        const statsArr = (blockId === "07" && pickingStarted)
+          ? ["Grade A 91%", "Rain 0 mm", "4.3 t picked"]
+          : b.stats;
+        detStats.innerHTML = statsArr.map((s) => `<span>${s}</span>`).join("");
+        goLabelA.textContent = b.btnA;
+        goLabelB.textContent = b.btnB;
+        const isDone = blockId === "07" ? pickingStarted : scoutedBlocks.has(blockId);
+        goBtn.classList.toggle("done", isDone);
+        goBtn.classList.remove("pressing");
+        placeDetailParent(blockId);
+      }
+
+      const mapEl = document.getElementById("map");
+      function placeDetailParent(blockId) {
+        const id = blockId || currentBlock;
+        const b = BLOCKS[id];
+        if (smallMQ.matches) {
+          det.classList.remove("det-down", "det-left");
+          if (det.parentElement !== mapEl) mapEl.appendChild(det);
+        } else if (b) {
+          if (det.parentElement !== b.marker) b.marker.appendChild(det);
+          det.classList.toggle("det-down", id === "03" || id === "05");
+          det.classList.toggle("det-left", id === "05");
+        }
+      }
+      smallMQ.addEventListener("change", () => placeDetailParent(currentBlock));
+
+      function closeDet() {
+        det.classList.remove("open");
+        document.querySelectorAll(".mk").forEach((m) => m.classList.remove("is-open"));
+        document.querySelectorAll(".mk-pill").forEach((p) => p.setAttribute("aria-expanded", "false"));
+      }
+      function openDet(blockId) {
+        const alreadyOpen = det.classList.contains("open") && currentBlock === blockId;
+        if (alreadyOpen) {
+          closeDet();
+          return;
+        }
+        syncDetailCard(blockId);
+        document.querySelectorAll(".mk").forEach((m) => {
+          m.classList.toggle("is-open", BLOCKS[blockId] && m === BLOCKS[blockId].marker);
+        });
+        document.querySelectorAll(".mk-pill").forEach((p) => {
+          p.setAttribute("aria-expanded", p.dataset.block === blockId ? "true" : "false");
+        });
+        requestAnimationFrame(() => det.classList.add("open"));
+      }
+
+      document.querySelectorAll(".mk-pill").forEach((pill) => {
+        pill.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openDet(pill.dataset.block);
+        });
+      });
+      det.addEventListener("click", (e) => e.stopPropagation());
+
+      // ---------- Start Picking Chain Reaction (§6.5) ----------
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      function animNumber(dur, delay, from, to, onUpdate, onDone) {
+        setTimeout(() => {
+          if (reducedMotion) {
+            onUpdate(to);
+            if (onDone) onDone();
+            return;
+          }
+          const t0 = performance.now();
+          function step(now) {
+            const p = Math.min(1, (now - t0) / dur);
+            onUpdate(from + (to - from) * easeOutCubic(p));
+            if (p < 1) requestAnimationFrame(step);
+            else if (onDone) onDone();
+          }
+          requestAnimationFrame(step);
+        }, delay);
+      }
+
+      function runPickingChain() {
+        const tonnesEl = document.getElementById("tonnesVal");
+        const tClipRect = document.getElementById("tClipRect");
+        const todayEl = document.getElementById("todayVal");
+        const dClipRect = document.getElementById("dClipRect");
+        const gradeEl = document.getElementById("gradeVal");
+        const pickersEl = document.getElementById("pickersVal");
+        const woProgTxt = document.getElementById("woProgTxt");
+        const woStepTxt = document.getElementById("woStepTxt");
+        const segFills = document.querySelectorAll("#woSegs .seg-fill");
+        const msgsList = document.getElementById("msgsList");
+
+        if (reducedMotion) {
+          tonnesEl.textContent = "49.3";
+          tClipRect.setAttribute("width", "182");
+          lolliSticks[10].style.opacity = "1";
+          todayEl.textContent = "4,310";
+          dClipRect.setAttribute("width", "190");
+          paintGauge(91);
+          gradeEl.textContent = "91%";
+          pickersEl.textContent = "15";
+          segFills[1].style.width = "100%";
+          segFills[2].style.width = "100%";
+          woProgTxt.textContent = "Progress 75%";
+          woStepTxt.textContent = "3 of 4";
+          prependCrew3Message(true);
+          return;
+        }
+
+        // 300ms: Tonnes 48.6 -> 49.3, clip 150 -> 182, 11th lollipop grows
+        animNumber(800, 300, 48.6, 49.3, (v) => { tonnesEl.textContent = v.toFixed(1); });
+        animNumber(800, 300, 150, 182, (v) => { tClipRect.setAttribute("width", v.toFixed(1)); });
+        setTimeout(() => {
+          lolliSticks[10].style.opacity = "1";
+          lolliSticks[10].animate(
+            [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+            { duration: 700, easing: EASE, fill: "both" }
+          );
+        }, 300);
+
+        // 420ms: Picked today 3,920 -> 4,310, clip 160 -> 190
+        animNumber(800, 420, 3920, 4310, (v) => { todayEl.textContent = Math.round(v).toLocaleString("en-US"); });
+        animNumber(800, 420, 160, 190, (v) => { dClipRect.setAttribute("width", v.toFixed(1)); });
+
+        // 540ms: Grade A gauge 88 -> 91
+        animNumber(800, 540, 88, 91, (v) => {
+          const iv = Math.round(v);
+          paintGauge(v);
+          gradeEl.textContent = `${iv}%`;
+        });
+
+        // 1250ms: Pickers flips 14 -> 15
+        setTimeout(() => {
+          const outAnim = pickersEl.animate(
+            [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-40%)" }],
+            { duration: 160, easing: "ease-in", fill: "forwards" }
+          );
+          outAnim.finished.then(() => {
+            pickersEl.textContent = "15";
+            pickersEl.animate(
+              [{ opacity: 0, transform: "translateY(40%)" }, { opacity: 1, transform: "translateY(0)" }],
+              { duration: 260, easing: EASE, fill: "forwards" }
+            );
+          }).catch(() => { pickersEl.textContent = "15"; });
+        }, 1250);
+
+        // 1700ms: Work order segments 2 & 3 fill, Progress 25 -> 75%, Step 3 of 4 at 2200ms
+        setTimeout(() => {
+          segFills[1].animate([{ width: "0%" }, { width: "100%" }], { duration: 260, easing: EASE, fill: "forwards" });
+          setTimeout(() => {
+            segFills[2].animate([{ width: "0%" }, { width: "100%" }], { duration: 260, easing: EASE, fill: "forwards" });
+          }, 250);
+        }, 1700);
+        animNumber(520, 1700, 25, 75, (v) => { woProgTxt.textContent = `Progress ${Math.round(v)}%`; });
+        setTimeout(() => { woStepTxt.textContent = "3 of 4"; }, 2200);
+
+        // 2300ms: Prepend Crew 3 message
+        setTimeout(() => prependCrew3Message(false), 2300);
+      }
+
+      function prependCrew3Message(instant) {
+        const msgsList = document.getElementById("msgsList");
+        const newRow = document.createElement("div");
+        newRow.className = "mrow";
+        newRow.innerHTML = `
+          <span class="ava42">C3</span>
+          <div class="m-body">
+            <div class="m-name">Crew 3</div>
+            <div class="m-txt">Picking started on Block 07.</div>
+          </div>
+          <span class="m-time">now</span>
+        `;
+        const rows = [...msgsList.querySelectorAll(".mrow")];
+        const last = rows[rows.length - 1];
+        const rowH = rows[0] ? rows[0].getBoundingClientRect().height : 63;
+
+        if (instant) {
+          if (last) last.remove();
+          msgsList.prepend(newRow);
+          return;
+        }
+
+        msgsList.prepend(newRow);
+        msgsList.animate(
+          [{ transform: `translateY(${-rowH}px)` }, { transform: "translateY(0)" }],
+          { duration: 450, easing: EASE }
+        );
+        newRow.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 380, delay: 80, easing: EASE, fill: "both" }
+        );
+        if (last) {
+          last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" })
+            .finished.then(() => last.remove()).catch(() => last.remove());
+        }
+      }
+
+      goBtn.addEventListener("pointerdown", () => {
+        if (!goBtn.classList.contains("done")) goBtn.classList.add("pressing");
+      });
+      window.addEventListener("pointerup", () => goBtn.classList.remove("pressing"));
+
+      goBtn.addEventListener("click", () => {
+        if (currentBlock === "07") {
+          if (pickingStarted) return;
+          pickingStarted = true;
+          goBtn.classList.remove("pressing");
+          goBtn.classList.add("done");
+          detBadge.textContent = "Crew 3 picking";
+          detStats.innerHTML = "<span>Grade A 91%</span><span>Rain 0 mm</span><span>4.3 t picked</span>";
+          runPickingChain();
+        } else {
+          if (scoutedBlocks.has(currentBlock)) return;
+          scoutedBlocks.add(currentBlock);
+          goBtn.classList.remove("pressing");
+          goBtn.classList.add("done");
+          detBadge.textContent = "Scout dispatched";
+        }
+      });
+
+      // ---------- Rail Hover, Click & Inspector (§6.1, §6.2) ----------
+      const rail = document.getElementById("rail");
+      const railAct = document.getElementById("railAct");
+      const railHi = document.getElementById("railHi");
+      const rrows = [...document.querySelectorAll(".rrow")];
+
+      function moveRailPill(pill, row) {
+        if (!row) return;
+        if (smallMQ.matches) {
+          pill.style.transform = `translateX(${row.offsetLeft}px)`;
+        } else {
+          pill.style.transform = `translateY(${row.offsetTop}px)`;
+        }
+      }
+
+      function setActiveNav(navName) {
+        const target = rrows.find((r) => r.dataset.nav === navName) || rrows[0];
+        rrows.forEach((r) => r.classList.toggle("active", r === target));
+        moveRailPill(railAct, target);
+
+        const harvestOn = navName === "harvest";
+        document.body.classList.toggle("layer-harvest", harvestOn);
+        document.querySelector('.lchip[data-layer="brix"]').classList.toggle("on", harvestOn);
+        document.body.classList.toggle("layer-brix", harvestOn);
+
+        if (["blocks", "crews", "messages", "orders"].includes(navName)) {
+          openInspector(navName);
+        } else {
+          closeInspector();
+        }
+      }
+
+      rrows.forEach((row) => {
+        row.addEventListener("pointerenter", () => {
+          moveRailPill(railHi, row);
+          railHi.style.opacity = "1";
+        });
+        row.addEventListener("click", () => setActiveNav(row.dataset.nav));
+      });
+      rail.addEventListener("pointerleave", () => { railHi.style.opacity = "0"; });
+      window.addEventListener("resize", () => {
+        const cur = document.querySelector(".rrow.active");
+        if (cur) moveRailPill(railAct, cur);
+      });
+
+      // Layer chips (§6.3)
+      document.querySelectorAll(".lchip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          chip.classList.toggle("on");
+          const on = chip.classList.contains("on");
+          if (chip.dataset.layer === "brix") {
+            document.body.classList.toggle("layer-brix", on);
+          } else if (chip.dataset.layer === "canopy") {
+            document.body.classList.toggle("layer-canopy", on);
+          }
+        });
+      });
+
+      // ---------- Synchronized Operations Inspector (Uses All 10 WebPs) ----------
+      const inspector = document.getElementById("inspector");
+      const inspTitle = document.getElementById("inspTitle");
+      const inspSub = document.getElementById("inspSub");
+      const inspBody = document.getElementById("inspBody");
+      const alertsPop = document.getElementById("alertsPop");
+
+      const VARIETAL_DATA = {
+        pinot: {
+          title: "Pinot noir · 46% (58 ha)",
+          sub: "Blocks 01, 02, 07 · Clone 667 & Pommard",
+          img: "images/varietal-pinot.webp",
+          note: "Thick ruby skins and 24.1 Brix sugar balance across Block 07. Crew 3 is harvesting prime sunlit clusters for French oak fermentation."
+        },
+        chardonnay: {
+          title: "Chardonnay · 34% (43 ha)",
+          sub: "Block 03 & West Terrace · Wente Clone",
+          img: "images/varietal-chardonnay.webp",
+          note: "Crisp malic acidity holding steady at 22.4 Brix. Morning mist keeps fruit cool prior to dawn hand-sorting."
+        },
+        riesling: {
+          title: "Riesling · 20% (25 ha)",
+          sub: "Block 05 & Upper Ridge · Mosel Selection",
+          img: "images/varietal-riesling.webp",
+          note: "Golden amber berries developing concentrated stone-fruit aromatics; targeted for picking within 72 hours."
+        }
+      };
+
+      function closeInspector() {
+        inspector.classList.remove("open");
+        inspector.setAttribute("aria-hidden", "true");
+      }
+
+      function openInspector(tab, extraKey) {
+        alertsPop.classList.remove("open");
+        if (tab === "blocks") {
+          inspTitle.textContent = "Vineyard Blocks";
+          inspSub.textContent = "Tap any block card to inspect on the aerial map";
+          inspBody.innerHTML = `
+            <div class="insp-grid">
+              <button class="icard" type="button" data-jump-block="07">
+                <img src="${BLOCKS["07"].photo}" alt="Block 07 Pinot noir">
+                <div class="icard-b">
+                  <div class="icard-t">Block 07 · Pinot noir</div>
+                  <div class="icard-s">6.2 ha · 14,200 vines</div>
+                  <div class="icard-m">${pickingStarted ? "Picking active · 24.1 Bx" : "Ready to pick · 24.1 Bx"}</div>
+                </div>
+              </button>
+              <button class="icard" type="button" data-jump-block="03">
+                <img src="images/block-03-chardonnay.webp" alt="Block 03 Chardonnay">
+                <div class="icard-b">
+                  <div class="icard-t">Block 03 · Chardonnay</div>
+                  <div class="icard-s">4.8 ha · 11,400 vines</div>
+                  <div class="icard-m">Ripening · 22.4 Bx</div>
+                </div>
+              </button>
+              <button class="icard" type="button" data-jump-block="05">
+                <img src="images/block-05-riesling.webp" alt="Block 05 Riesling">
+                <div class="icard-b">
+                  <div class="icard-t">Block 05 · Riesling</div>
+                  <div class="icard-s">3.9 ha · 9,600 vines</div>
+                  <div class="icard-m">Ripening · 21.8 Bx</div>
+                </div>
+              </button>
+            </div>`;
+        } else if (tab === "crews") {
+          inspTitle.textContent = "Field Crews & Leads";
+          inspSub.textContent = `${pickingStarted ? "15" : "14"} of 20 pickers active across autumn blocks`;
+          inspBody.innerHTML = `
+            <div class="insp-grid">
+              <div class="icard">
+                <img src="images/crew-01-theo.webp" alt="Theo B.">
+                <div class="icard-b">
+                  <div class="icard-t">Theo B. · Crew 3</div>
+                  <div class="icard-s">Field Lead · Block 07</div>
+                  <div class="icard-m">${pickingStarted ? "Picking WO-0837 (75%)" : "Staged at Block 07"}</div>
+                </div>
+              </div>
+              <div class="icard">
+                <img src="images/crew-02-ruby.webp" alt="Ruby M.">
+                <div class="icard-b">
+                  <div class="icard-t">Ruby M. · Crew 2</div>
+                  <div class="icard-s">Harvest Lead · Block 05</div>
+                  <div class="icard-m">Finishing Block 05</div>
+                </div>
+              </div>
+              <div class="icard">
+                <img src="images/crew-03-carter.webp" alt="Carter J.">
+                <div class="icard-b">
+                  <div class="icard-t">Carter J. · QA</div>
+                  <div class="icard-s">Viticulturist · Block 03</div>
+                  <div class="icard-m">Brix sampling 24.1</div>
+                </div>
+              </div>
+            </div>`;
+        } else if (tab === "varietal" && VARIETAL_DATA[extraKey]) {
+          const v = VARIETAL_DATA[extraKey];
+          inspTitle.textContent = v.title;
+          inspSub.textContent = v.sub;
+          inspBody.innerHTML = `
+            <div class="insp-hero">
+              <img src="${v.img}" alt="${v.title}">
+              <div>
+                <div class="ttl" style="font-size:17px">Varietal Harvest Profile</div>
+                <p style="font-size:13px;line-height:1.5;color:rgba(246,234,216,.84);margin-top:8px">${v.note}</p>
+                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+                  <span class="chip">${pickingStarted ? "91% Grade A" : "88% Grade A"}</span>
+                  <span class="chip">Zero Rain</span>
+                </div>
+              </div>
+            </div>`;
+        } else if (tab === "harvest-brief") {
+          inspTitle.textContent = "Live Harvest Briefing";
+          inspSub.textContent = "Dawn picking telemetry synced with Block 07";
+          inspBody.innerHTML = `
+            <div class="insp-hero">
+              <img src="images/harvest-valley-mist.webp" alt="Misty autumn vineyard valley">
+              <div>
+                <div class="ttl" style="font-size:17px">${pickingStarted ? "49.3 t Total Intake" : "48.6 t Total Intake"}</div>
+                <p style="font-size:13px;line-height:1.5;color:rgba(246,234,216,.84);margin-top:8px">Morning valley mist has cleared over the upper ridge. ${pickingStarted ? "Crew 3 is actively picking Block 07 with 4,310 kg logged today." : "Block 07 is cleared for immediate picking at 24.1 Brix."}</p>
+                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+                  <span class="chip">${pickingStarted ? "15 Pickers" : "14 Pickers"}</span>
+                  <span class="chip">${pickingStarted ? "WO 75%" : "WO 25%"}</span>
+                </div>
+              </div>
+            </div>`;
+        } else if (tab === "orders") {
+          const m = MONTHS[activeBarIdx];
+          const v = BAR_VALS[activeBarIdx].toFixed(1);
+          inspTitle.textContent = `Cellar & Barrel Orders · ${m}`;
+          inspSub.textContent = `${v}k cases scheduled · French oak & reserve lots`;
+          inspBody.innerHTML = `
+            <div class="insp-hero">
+              <img src="images/cellar-reserve-harvest.webp" alt="Autumn reserve Pinot harvest">
+              <div>
+                <div class="ttl" style="font-size:17px">${m} Allocation: ${v}k Cases</div>
+                <p style="font-size:13px;line-height:1.5;color:rgba(246,234,216,.84);margin-top:8px">French oak puncheons and stainless chillers reserved for incoming Pinot noir, Chardonnay, and late-harvest Riesling lots.</p>
+                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+                  <span class="chip">Oct Peak 3.1k</span>
+                  <span class="chip">12-Mo Forecast</span>
+                </div>
+              </div>
+            </div>`;
+        } else if (tab === "messages") {
+          inspTitle.textContent = "Field Crew Dispatch";
+          inspSub.textContent = "Send live radio note to Recent Messages";
+          inspBody.innerHTML = `
+            <div class="insp-compose">
+              <input id="quickMsgInput" type="text" placeholder="Message crews (e.g. Route trailer to Block 07)..." maxlength="90">
+              <button class="insp-send" id="quickMsgSend" type="button">Send</button>
+            </div>
+            <div class="insp-grid">
+              <div class="icard"><img src="images/crew-01-theo.webp" alt="Theo B."><div class="icard-b"><div class="icard-t">Theo B.</div><div class="icard-s">Block 07 ready at first light.</div></div></div>
+              <div class="icard"><img src="images/crew-02-ruby.webp" alt="Ruby M."><div class="icard-b"><div class="icard-t">Ruby M.</div><div class="icard-s">Finishing Block 05, moving next.</div></div></div>
+              <div class="icard"><img src="images/crew-03-carter.webp" alt="Carter J."><div class="icard-b"><div class="icard-t">Carter J.</div><div class="icard-s">Brix at 24.1 on Block 03.</div></div></div>
+            </div>`;
+          const sendBtn = document.getElementById("quickMsgSend");
+          const msgIn = document.getElementById("quickMsgInput");
+          sendBtn.addEventListener("click", () => {
+            const val = msgIn.value.trim();
+            if (!val) return;
+            const list = document.getElementById("msgsList");
+            const rows = [...list.querySelectorAll(".mrow")];
+            if (rows[rows.length - 1]) rows[rows.length - 1].remove();
+            const r = document.createElement("div");
+            r.className = "mrow";
+            r.innerHTML = `<span class="ava42">LM</span><div class="m-body"><div class="m-name">Lena M.</div><div class="m-txt"></div></div><span class="m-time">now</span>`;
+            r.querySelector(".m-txt").textContent = val;
+            list.prepend(r);
+            msgIn.value = "";
+            closeInspector();
+          });
+        }
+        inspector.classList.add("open");
+        inspector.setAttribute("aria-hidden", "false");
+      }
+
+      inspBody.addEventListener("click", (e) => {
+        const jb = e.target.closest("[data-jump-block]");
+        if (jb) {
+          closeInspector();
+          openDet(jb.dataset.jumpBlock);
+        }
+      });
+      document.getElementById("inspClose").addEventListener("click", () => {
+        closeInspector();
+        rrows.forEach((r) => r.classList.toggle("active", r.dataset.nav === "overview"));
+        moveRailPill(railAct, rrows[0]);
+      });
+
+      document.getElementById("ovExpand").addEventListener("click", () => openInspector("harvest-brief"));
+      document.getElementById("woInfoBtn").addEventListener("click", () => openInspector("crews"));
+      document.getElementById("viewAllMsgs").addEventListener("click", () => openInspector("messages"));
+      document.getElementById("boFilterBtn").addEventListener("click", () => openInspector("orders"));
+      document.getElementById("boInfoBtn").addEventListener("click", () => openInspector("orders"));
+      document.querySelectorAll(".vitem").forEach((v) => {
+        v.addEventListener("click", () => openInspector("varietal", v.dataset.var));
+      });
+
+      // Top-right Bell alerts popover
+      const bellBtn = document.getElementById("bellBtn");
+      bellBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        alertsPop.innerHTML = `
+          <div class="al-item"><img src="${BLOCKS["07"].photo}" alt=""><div><strong>Block 07</strong> ${pickingStarted ? "picking at 75%" : "at 24.1 Brix target"}</div></div>
+          <div class="al-item"><img src="images/crew-02-ruby.webp" alt=""><div><strong>Ruby M.</strong> wrapping Block 05</div></div>
+          <div class="al-item"><img src="images/harvest-valley-mist.webp" alt=""><div><strong>Valley Mist</strong> clearing across Block 03</div></div>
+        `;
+        alertsPop.classList.toggle("open");
+      });
+      alertsPop.addEventListener("click", (e) => e.stopPropagation());
+
+      // Live Search Command Palette
+      const SEARCH_INDEX = [
+        { title: "Block 07 · Pinot noir", sub: "Ready · 24.1 Brix · 6.2 ha", img: BLOCKS["07"].photo, act: () => openDet("07") },
+        { title: "Block 03 · Chardonnay", sub: "Ripening · 22.4 Brix · 4.8 ha", img: "images/block-03-chardonnay.webp", act: () => openDet("03") },
+        { title: "Block 05 · Riesling", sub: "Ripening · 21.8 Brix · 3.9 ha", img: "images/block-05-riesling.webp", act: () => openDet("05") },
+        { title: "Theo B. · Field lead", sub: "Crew 3 · Work order WO-0837", img: "images/crew-01-theo.webp", act: () => openInspector("crews") },
+        { title: "Ruby M. · Harvest supervisor", sub: "Crew 2 · Block 05", img: "images/crew-02-ruby.webp", act: () => openInspector("crews") },
+        { title: "Carter J. · Viticulturist", sub: "Brix QC · Block 03", img: "images/crew-03-carter.webp", act: () => openInspector("crews") },
+        { title: "Pinot noir · Varietal", sub: "46% planted (58 ha)", img: "images/varietal-pinot.webp", act: () => openInspector("varietal", "pinot") },
+        { title: "Chardonnay · Varietal", sub: "34% planted (43 ha)", img: "images/varietal-chardonnay.webp", act: () => openInspector("varietal", "chardonnay") },
+        { title: "Riesling · Varietal", sub: "20% planted (25 ha)", img: "images/varietal-riesling.webp", act: () => openInspector("varietal", "riesling") },
+        { title: "Barrel Orders · Oct Peak", sub: "3.1k cases · Cellar reserve", img: "images/cellar-reserve-harvest.webp", act: () => openInspector("orders") }
+      ];
+      const searchInput = document.getElementById("searchInput");
+      const searchDrop = document.getElementById("searchDrop");
+
+      function renderSearch(q) {
+        const term = q.trim().toLowerCase();
+        const matches = term
+          ? SEARCH_INDEX.filter((it) => it.title.toLowerCase().includes(term) || it.sub.toLowerCase().includes(term)).slice(0, 5)
+          : SEARCH_INDEX.slice(0, 4);
+        searchDrop.innerHTML = matches.map((m, i) => `
+          <button class="sres" type="button" data-si="${SEARCH_INDEX.indexOf(m)}">
+            <img src="${m.img}" alt="">
+            <span><span class="sres-t">${m.title}</span><span class="sres-s">${m.sub}</span></span>
+          </button>
+        `).join("") || `<div style="padding:10px;font-size:12.5px;color:var(--muted)">No matching blocks or crews</div>`;
+        searchDrop.classList.add("open");
+      }
+      searchInput.addEventListener("focus", () => renderSearch(searchInput.value));
+      searchInput.addEventListener("input", () => renderSearch(searchInput.value));
+      searchDrop.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-si]");
+        if (!btn) return;
+        const item = SEARCH_INDEX[Number(btn.dataset.si)];
+        searchDrop.classList.remove("open");
+        if (item) item.act();
+      });
+      document.querySelector(".search-wrap").addEventListener("click", (e) => e.stopPropagation());
+
+      // Global dismiss
+      document.addEventListener("click", () => {
+        closeDet();
+        alertsPop.classList.remove("open");
+        searchDrop.classList.remove("open");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDet();
+          closeInspector();
+          alertsPop.classList.remove("open");
+          searchDrop.classList.remove("open");
+        }
+      });
+
+      // ---------- Background Seamless Video Loop (§6b) ----------
+      const bgA = document.getElementById("bgA");
+      const bgB = document.getElementById("bgB");
+      let activeV = bgA;
+      let standbyV = bgB;
+      let swapping = false;
+      const SEAM = 4.9;
+
+      function watchVideo() {
+        if (reducedMotion) return;
+        if (!swapping && activeV.readyState >= 2 && activeV.currentTime >= SEAM) {
+          swapping = true;
+          standbyV.currentTime = 0;
+          standbyV.style.zIndex = "1";
+          activeV.style.zIndex = "0";
+          const p = standbyV.play();
+          const show = () => {
+            standbyV.classList.add("on");
+            setTimeout(() => {
+              activeV.classList.remove("on");
+              activeV.pause();
+              const tmp = activeV;
+              activeV = standbyV;
+              standbyV = tmp;
+              swapping = false;
+            }, 240);
+          };
+          if (p && p.then) p.then(show).catch(() => { swapping = false; });
+          else show();
+        }
+        requestAnimationFrame(watchVideo);
+      }
+
+      function startBgVideo() {
+        if (reducedMotion) return;
+        bgA.currentTime = 0;
+        bgA.style.zIndex = "1";
+        bgB.style.zIndex = "0";
+        const p = bgA.play();
+        if (p && p.then) {
+          p.then(() => {
+            bgA.classList.add("on");
+            requestAnimationFrame(watchVideo);
+          }).catch(() => {});
+        }
+      }
+
+      // ---------- Opening Animation (§7) ----------
+      const plate = document.getElementById("plate");
+      let introStarted = false;
+
+      function settleFinalStatic() {
+        document.documentElement.classList.remove("intro");
+        paintGauge(88);
+        document.getElementById("gradeVal").textContent = "88%";
+        donutPaths.forEach(({ fg, target }) => fg.setAttribute("stroke-dasharray", `${target} 100`));
+        document.getElementById("hectaresVal").textContent = "126";
+        document.getElementById("tClipRect").setAttribute("width", "150");
+        document.getElementById("dClipRect").setAttribute("width", "160");
+        fieldLine.style.strokeDasharray = "1 1";
+        fieldLine.style.strokeDashoffset = "0";
+        fieldLine.style.opacity = ".9";
+        placeBoTip(1);
+        boTip.classList.add("show");
+      }
+
+      function riseIn(el, delay, dur, axis = "Y", dist = "14 * var(--u)", blurPx = 6) {
+        return el.animate(
+          [
+            { opacity: 0, transform: `translate${axis}(calc(${dist}))`, filter: `blur(${blurPx}px)` },
+            { opacity: 1, transform: `translate${axis}(0)`, filter: "blur(0px)" }
+          ],
+          { duration: dur, delay, easing: EASE, fill: "backwards" }
+        );
+      }
+
+      function runIntro() {
+        if (introStarted) return;
+        introStarted = true;
+        document.documentElement.classList.remove("intro");
+
+        if (reducedMotion) {
+          settleFinalStatic();
+          return;
+        }
+
+        plate.animate(
+          [{ opacity: 0, transform: "scale(1.03)" }, { opacity: 1, transform: "scale(1)" }],
+          { duration: 700, delay: 0, easing: EASE, fill: "backwards" }
+        );
+
+        riseIn(document.getElementById("brandGrp"), 120, 450);
+        riseIn(document.getElementById("userGrp"), 120, 450);
+        riseIn(document.getElementById("ov"), 120, 450);
+        riseIn(rail, 150, 450, "X", "14 * var(--u)", 6);
+        riseIn(document.getElementById("wo"), 230, 450);
+        riseIn(document.getElementById("var"), 250, 450);
+        riseIn(document.getElementById("msgs"), 270, 450);
+        riseIn(document.getElementById("bo"), 290, 450);
+
+        [
+          { id: "b03", d: 350 },
+          { id: "b05", d: 400 },
+          { id: "b07", d: 650 }
+        ].forEach(({ id, d }) => {
+          document.getElementById(id).animate(
+            [{ opacity: 0, transform: "translateY(calc(8 * var(--u)))" }, { opacity: 1, transform: "translateY(0)" }],
+            { duration: 380, delay: d, easing: EASE, fill: "backwards" }
+          );
+        });
+
+        riseIn(document.getElementById("lchips"), 650, 420, "X", "10 * var(--u)", 4);
+
+        fieldLine.animate(
+          [
+            { strokeDasharray: "1 1", strokeDashoffset: 1, opacity: 0 },
+            { strokeDasharray: "1 1", strokeDashoffset: 0, opacity: 0.9 }
+          ],
+          { duration: 900, delay: 650, easing: EASE, fill: "both" }
+        );
+
+        animNumber(800, 550, 0, 150, (v) => document.getElementById("tClipRect").setAttribute("width", v.toFixed(1)));
+        animNumber(800, 620, 0, 160, (v) => document.getElementById("dClipRect").setAttribute("width", v.toFixed(1)));
+
+        lolliSticks.slice(0, 10).forEach((g, i) => {
+          g.animate(
+            [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+            { duration: 600, delay: 550 + i * 40, easing: EASE, fill: "backwards" }
+          );
+        });
+
+        animNumber(800, 620, 0, 88, (v) => {
+          paintGauge(v);
+          document.getElementById("gradeVal").textContent = `${Math.round(v)}%`;
+        });
+
+        animNumber(800, 700, 0, 1, (p) => {
+          donutPaths.forEach(({ fg, target }) => {
+            fg.setAttribute("stroke-dasharray", `${(target * p).toFixed(2)} 100`);
+          });
+          document.getElementById("hectaresVal").textContent = String(Math.round(126 * p));
+        });
+
+        barEls.forEach((bar, i) => {
+          bar.animate(
+            [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+            { duration: 600, delay: 700 + i * 30, easing: EASE, fill: "backwards" }
+          );
+        });
+
+        setTimeout(() => {
+          placeBoTip(1);
+          boTip.classList.add("show");
+        }, 1350);
+
+        setTimeout(startBgVideo, 700);
+      }
+
+      setTimeout(() => document.documentElement.classList.remove("intro"), 3000);
+
+      const plateReady = new Promise((resolve) => {
+        if (plate.complete) resolve();
+        else {
+          plate.onload = resolve;
+          plate.onerror = resolve;
+        }
+      });
+      const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+      const failsafe2500 = new Promise((resolve) => setTimeout(resolve, 2500));
+
+      Promise.race([
+        Promise.all([fontsReady, plateReady]),
+        failsafe2500
+      ]).then(() => requestAnimationFrame(runIntro));
+    })();
+  </script>
+</body>
+</html>
